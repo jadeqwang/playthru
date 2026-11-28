@@ -1,0 +1,96 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://github.com/jadeqwang/playthru/motion/catalog.schema.json",
+ "title": "playthru mocap catalog",
+ "description": "Single source of truth for third-party motion data: where each clip comes from, under which licence, and the credit line to print. The data itself is never committed: motion/download.py fetches clips into a cache outside the repo; motion/credits.py prints credit lines for the clips a project picks.",
+ "type": "object",
+ "required": ["format", "datasets", "clips"],
+ "additionalProperties": false,
+ "properties": {
+  "$schema": {"type": "string"},
+  "format": {"const": "playthru-mocap-catalog-v1"},
+  "notes": {"type": "string"},
+  "datasets": {
+   "type": "object",
+   "description": "Dataset id -> dataset record (ids are lower-case, used as clip id prefixes).",
+   "additionalProperties": {"$ref": "#/$defs/dataset"}
+  },
+  "clips": {"type": "array", "items": {"$ref": "#/$defs/clip"}}
+ },
+ "$defs": {
+  "verification": {
+   "type": "object",
+   "description": "How the licence / credit wording was checked. status 'unverified' = taken from memory or a secondary source; check before shipping.",
+   "required": ["status"],
+   "additionalProperties": false,
+   "properties": {
+    "status": {"enum": ["verified", "unverified", "partial"]},
+    "date": {"type": "string", "description": "YYYY-MM-DD"},
+    "how": {"type": "string", "description": "e.g. 'dataset home page text', 'Zenodo API record metadata (license id)'"}
+   }
+  },
+  "dataset": {
+   "type": "object",
+   "required": ["name", "homepage", "licence", "credit", "verification", "download"],
+   "additionalProperties": false,
+   "properties": {
+    "name": {"type": "string"},
+    "homepage": {"type": "string", "format": "uri"},
+    "authors": {"type": "array", "items": {"type": "string"}},
+    "doi": {"type": "string", "description": "DOI of the dataset or its paper"},
+    "licence": {"type": "string", "description": "SPDX id where one exists (e.g. CC-BY-4.0), else a short name, e.g. 'CMU-mocap-terms'"},
+    "licence_url": {"type": "string", "format": "uri"},
+    "licence_text": {"type": "string", "description": "Short quote of the governing terms (for non-SPDX licences)"},
+    "commercial_use": {"enum": ["yes", "no", "unclear"]},
+    "redistribution": {"enum": ["yes", "attribution", "no", "unclear"], "description": "May the raw data be re-hosted? (playthru never bundles it either way)"},
+    "credit": {"type": "string", "description": "Credit line to print in end credits / README acknowledgements"},
+    "acknowledgement": {"type": "string", "description": "Longer text the dataset asks publications to include, if any"},
+    "verification": {"$ref": "#/$defs/verification"},
+    "fps": {"type": "number"},
+    "skeleton": {"type": "string", "description": "Skeleton / file format family: 100style-bvh, cmu-asf, smpl22, mixamo ..."},
+    "units": {"type": "string", "description": "e.g. 'cm, Y up' or 'inches x ASF length scale, Y up'"},
+    "download": {
+     "type": "object",
+     "description": "How motion/download.py fetches clips.",
+     "required": ["kind"],
+     "additionalProperties": false,
+     "properties": {
+      "kind": {"enum": ["zip-range", "files", "manual"], "description": "zip-range: members of one remote zip via HTTP range requests (CRC-checked); files: one URL per file; manual: needs an account / click-through, download.py only prints instructions"},
+      "url": {"type": "string", "description": "zip-range: archive URL"},
+      "archive_md5": {"type": "string"},
+      "archive_bytes": {"type": "integer"},
+      "url_template": {"type": "string", "description": "files: URL with {file} (the clip's file / extra_files entry)"},
+      "delay_s": {"type": "number", "description": "pause between requests (be polite; some hosts ask not to be crawled)"},
+      "instructions": {"type": "string"}
+     }
+    },
+    "notes": {"type": "string"}
+   }
+  },
+  "clip": {
+   "type": "object",
+   "required": ["id", "dataset", "file", "source_url", "licence", "credit", "tags", "fps", "skeleton"],
+   "additionalProperties": false,
+   "properties": {
+    "id": {"type": "string", "pattern": "^[a-z0-9_]+\\.[A-Za-z0-9_\\-]+$", "description": "<dataset>.<clip>, unique"},
+    "dataset": {"type": "string", "description": "key in datasets"},
+    "file": {"type": "string", "description": "path of the clip inside the dataset (zip member or file name for url_template)"},
+    "extra_files": {"type": "array", "items": {"type": "string"}, "description": "files needed alongside (e.g. the subject .asf for an .amc)"},
+    "source_url": {"type": "string", "format": "uri", "description": "where a human can see the clip / dataset entry"},
+    "licence": {"type": "string"},
+    "credit": {"type": "string"},
+    "tags": {"type": "array", "items": {"type": "string"}, "description": "free vocabulary; common: walk run jump idle dance strum slow fast forward style:<name>"},
+    "pace_spm": {"type": ["number", "null"], "description": "cadence, steps per minute (both feet), as measured; null if unknown / not locomotion"},
+    "speed_mps": {"type": ["number", "null"], "description": "mean pelvis speed, m/s"},
+    "fps": {"type": "number"},
+    "frames": {"type": "integer"},
+    "skeleton": {"type": "string"},
+    "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$", "description": "of the extracted file; download.py verifies it"},
+    "extra_sha256": {"type": "object", "additionalProperties": {"type": "string"}},
+    "measured_by": {"type": "string", "description": "how pace / speed were measured (tool, segment)"},
+    "verification": {"$ref": "#/$defs/verification"},
+    "notes": {"type": "string"}
+   }
+  }
+ }
+}

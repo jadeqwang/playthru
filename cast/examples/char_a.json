@@ -1,0 +1,28 @@
+{
+ "$schema": "../character.schema.json",
+ "id": "char_a",
+ "notes": "SYNTHETIC example: matches cast/tests/make_synthetic_char.py (generated stick-skin humanoid). Outputs go to ~/.cache, never the repo.",
+ "source": "~/.cache/playthru/example/char_a/source.glb",
+ "work_dir": "~/.cache/playthru/example/char_a/_work",
+ "out": "~/.cache/playthru/example/char_a/char_a.glb",
+ "height": 1.62,
+ "prep": {"faces": 60000, "renders": false},
+ "lm": {
+  "arm": [0.17, 0, 1.31], "elbow": [0.36, 0, 1.12], "wrist": [0.53, 0, 0.95], "handtip": [0.65, 0, 0.83],
+  "upleg": [0.09, 0, 0.86], "knee": [0.10, 0, 0.47], "ankle": [0.11, 0, 0.09],
+  "clav_x": 0.04, "clav_z": 1.33, "armpit_z": 1.22,
+  "spine": {"Hips": 0.90, "Spine": 0.98, "Spine1": 1.07, "Spine2": 1.17, "Neck": 1.36, "Head": 1.44, "HeadTop_End": 1.62}
+ },
+ "springs": [
+  {"names": ["Spring_Tuft1", "Spring_Tuft2"], "pts": [[0, 0.06, 1.55], [0, 0.10, 1.52], [0, 0.12, 1.46]], "parent": "Head"}
+ ],
+ "regions": [
+  {"bone": "Spring_Tuft1", "mask": "(y>0.07)&(z>1.47)", "w": "np.clip((y-0.07)/0.03,0,1)*0.6"}
+ ],
+ "props": [
+  {"name": "antenna", "bone": "Head", "a": [0.03, 0.0, 1.60], "b": [0.06, 0.0, 1.72], "radius": 0.006,
+   "segments": [{"length": 0.02, "color": "b8b8b0"}, {"length": null, "color": "f2c21b", "verts": 6}, {"length": 0.012, "color": "e04040"}]}
+ ],
+ "fill_cuts": true,
+ "armpit_split": {"apex_dz": 0.03, "smooth_extra": 20}
+}

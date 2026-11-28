@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+# playthru pre-commit: refuse secrets, project assets, private paths, denied names in staged files.
+# install: tools/install_hooks.sh   (sets core.hooksPath=tools/hooks)
+exec python3 "$(git rev-parse --show-toplevel)/tools/scan.py" all --staged

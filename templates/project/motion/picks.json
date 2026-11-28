@@ -1,0 +1,9 @@
+{
+ "format": "playthru-motion-picks-v1",
+ "notes": "which catalogued clips this project uses (clip ids from the toolkit's motion/catalog.example.json or the project's own catalog). use = picture (seen in the video: credit owed) | analysis (calibration only). credits.py reads this at picture lock; download.py --clips-from fetches only these. See motion/README.md.",
+ "picks": [
+  {"clip": "100style.neutral_fw", "use": "picture", "for": "char_a walk in shot s01", "segment_s": [2.0, 7.0]},
+  {"clip": "cmu.07_01", "use": "analysis", "for": "gait QA calibration"}
+ ],
+ "extra_credits": []
+}

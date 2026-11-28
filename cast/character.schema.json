@@ -1,0 +1,1049 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://github.com/jadeqwang/playthru/cast/character.schema.json",
+ "title": "playthru cast character config",
+ "description": "One rigged character = one config file of DATA (no per-character code). Read by cast/charcfg.py (defaults merged from charcfg.DEFAULTS, paths resolved relative to this file, ~ and $VARS expanded). Coordinates are Blender object space after prep.py: metres, Z up, feet at z=0, character faces -Y, character LEFT = +X (the exported glTF is Y-up, faces +Z).",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "out",
+  "height",
+  "lm"
+ ],
+ "properties": {
+  "$schema": {
+   "type": "string"
+  },
+  "id": {
+   "type": "string",
+   "description": "Character id (file names, logs). Default: config file name. Use neutral ids (char_a ...) in shared examples."
+  },
+  "notes": {
+   "type": "string"
+  },
+  "source": {
+   "type": "string",
+   "description": "Raw input glb for prep.py (image-to-3D output, scan). Untrusted third-party data: keep outside any public repo."
+  },
+  "work_dir": {
+   "type": "string",
+   "description": "Intermediates (prep.blend, rig.blend, logs). Default: _work/<id> next to the config."
+  },
+  "prep_blend": {
+   "type": "string",
+   "description": "prep.py output / rig.py input. Default: <work_dir>/prep.blend."
+  },
+  "out_blend": {
+   "type": "string",
+   "description": "Rigged .blend. Default: <work_dir>/rig.blend."
+  },
+  "out": {
+   "type": "string",
+   "description": "Output rigged glb."
+  },
+  "texture": {
+   "type": "string",
+   "description": "Optional replacement base-colour texture (e.g. from texfix_voxpaint.py), packed before rigging."
+  },
+  "height": {
+   "type": "number",
+   "description": "Full height in metres incl. headwear / hair (prep.py scales the bbox to it)."
+  },
+  "prep": {
+   "type": "object",
+   "additionalProperties": false,
+   "properties": {
+    "faces": {
+     "type": "integer",
+     "description": "Decimate target face count.",
+     "default": 120000
+    },
+    "weld": {
+     "type": "boolean",
+     "description": "Weld UV-seam splits before decimating (else seams open into cracks).",
+     "default": true
+    },
+    "weld_dist": {
+     "type": "number",
+     "description": "Weld distance (m).",
+     "default": 2e-05
+    },
+    "renders": {
+     "type": "boolean",
+     "description": "Write front/side ortho renders + pixel mapping for placing landmarks.",
+     "default": true
+    }
+   }
+  },
+  "delete": {
+   "type": "string",
+   "description": "Vertices to delete before rigging (e.g. a scanned accessory rebuilt as a prop). numpy bool expression."
+  },
+  "lm": {
+   "type": "object",
+   "description": "Rough landmarks (m). Read them off prep.py's front/side renders.",
+   "required": [
+    "arm",
+    "elbow",
+    "wrist",
+    "handtip",
+    "upleg",
+    "knee",
+    "ankle",
+    "clav_x",
+    "clav_z",
+    "spine",
+    "armpit_z"
+   ],
+   "additionalProperties": false,
+   "properties": {
+    "arm": {
+     "type": "array",
+     "items": {
+      "type": "number"
+     },
+     "minItems": 3,
+     "maxItems": 3,
+     "description": "Shoulder joint (LEFT side, +X; mirrored for the right). Rough: refined to mesh slice centres."
+    },
+    "elbow": {
+     "type": "array",
+     "items": {
+      "type": "number"
+     },
+     "minItems": 3,
+     "maxItems": 3,
+     "description": "Elbow (LEFT side, +X; mirrored for the right). Rough: refined to mesh slice centres."
+    },
+    "wrist": {
+     "type": "array",
+     "items": {
+      "type": "number"
+     },
+     "minItems": 3,
+     "maxItems": 3,
+     "description": "Wrist (LEFT side, +X; mirrored for the right). Rough: refined to mesh slice centres."
+    },
+    "handtip": {
+     "type": "array",
+     "items": {
+      "type": "number"
+     },
+     "minItems": 3,
+     "maxItems": 3,
+     "description": "Middle fingertip (LEFT side, +X; mirrored for the right). Rough: refined to mesh slice centres."
+    },
+    "upleg": {
+     "type": "array",
+     "items": {
+      "type": "number"
+     },
+     "minItems": 3,
+     "maxItems": 3,
+     "description": "Hip joint (LEFT side, +X; mirrored for the right). Rough: refined to mesh slice centres."
+    },
+    "knee": {
+     "type": "array",
+     "items": {
+      "type": "number"
+     },
+     "minItems": 3,
+     "maxItems": 3,
+     "description": "Knee (LEFT side, +X; mirrored for the right). Rough: refined to mesh slice centres."
+    },
+    "ankle": {
+     "type": "array",
+     "items": {
+      "type": "number"
+     },
+     "minItems": 3,
+     "maxItems": 3,
+     "description": "Ankle (LEFT side, +X; mirrored for the right). Rough: refined to mesh slice centres."
+    },
+    "clav_x": {
+     "type": "number",
+     "description": "Clavicle (Shoulder bone head) |x|."
+    },
+    "clav_z": {
+     "type": "number",
+     "description": "Clavicle height."
+    },
+    "armpit_z": {
+     "type": "number",
+     "description": "Armpit height (arm / torso separation zone)."
+    },
+    "upleg_y": {
+     "type": "number",
+     "description": "Fixed hip-joint y (default: halfway to the knee slice centre)."
+    },
+    "spine": {
+     "type": "object",
+     "description": "Heights of the spine joints (y refined to torso slice centres).",
+     "required": [
+      "Hips",
+      "Spine",
+      "Spine1",
+      "Spine2",
+      "Neck",
+      "Head",
+      "HeadTop_End"
+     ],
+     "additionalProperties": {
+      "type": "number"
+     }
+    },
+    "spine_dy": {
+     "type": "object",
+     "description": "Per-joint y offsets added after refinement.",
+     "additionalProperties": {
+      "type": "number"
+     }
+    }
+   }
+  },
+  "r_arm": {
+   "type": "number",
+   "description": "Slice radius for elbow refinement (m).",
+   "default": 0.07
+  },
+  "r_wrist": {
+   "type": "number",
+   "description": "Slice radius for wrist refinement.",
+   "default": 0.05
+  },
+  "r_knee": {
+   "type": "number",
+   "description": "Slice radius, knee.",
+   "default": 0.09
+  },
+  "r_ankle": {
+   "type": "number",
+   "description": "Slice radius, ankle.",
+   "default": 0.08
+  },
+  "r_torso": {
+   "type": "number",
+   "description": "Slice radius, torso.",
+   "default": 0.12
+  },
+  "ankle_frac": {
+   "type": "number",
+   "description": "Ankle joint along heel->toe (0 = heel).",
+   "default": 0.3
+  },
+  "hand_perp": {
+   "type": "number",
+   "description": "Hand vertex selection radius around the wrist->tip axis.",
+   "default": 0.055
+  },
+  "finger_curl": {
+   "type": "number",
+   "description": "Rest finger curl (rad).",
+   "default": 0.25
+  },
+  "not_arm": {
+   "type": "string",
+   "description": "Vertices never classed as arm (e.g. a guitar strap, pocket). numpy bool expression."
+  },
+  "force_arm": {
+   "type": "string",
+   "description": "Vertices always classed as arm. numpy bool expression."
+  },
+  "voxel": {
+   "type": "number",
+   "description": "Voxel size of the heat-weight proxy remesh (m).",
+   "default": 0.006
+  },
+  "heat_scale": {
+   "type": "number",
+   "description": "Scale-up for heat weighting (fails at metre scale).",
+   "default": 20.0
+  },
+  "proxy_faces": {
+   "type": "integer",
+   "default": 80000,
+   "description": "Proxy face budget."
+  },
+  "side_band": {
+   "type": "number",
+   "description": "Centre band (m) where both sides may weight.",
+   "default": 0.02
+  },
+  "arm_bias": {
+   "type": "number",
+   "description": "Arm-vs-body distance bias.",
+   "default": 1.0
+  },
+  "cut_d": {
+   "type": "number",
+   "description": "Distance along the upper arm from the shoulder to the arm cut plane (m).",
+   "default": 0.13
+  },
+  "arm_r_max": {
+   "type": "number",
+   "description": "Maximum distance from the arm chain for arm vertices.",
+   "default": 0.09
+  },
+  "comp_vox": {
+   "type": "number",
+   "description": "Voxel size for the arm connected-component (m).",
+   "default": 0.004
+  },
+  "samp_n": {
+   "type": "integer",
+   "default": 12,
+   "description": "Face samples per edge for the component occupancy."
+  },
+  "hand_r": {
+   "type": "number",
+   "description": "Radius around the hand segment always kept as arm.",
+   "default": 0.05
+  },
+  "arm_r_in": {
+   "type": "number",
+   "description": "Arm radius inside for torso separation.",
+   "default": 0.03
+  },
+  "arm_r_up": {
+   "type": "number",
+   "description": "Separating cylinder radius in the fused upper-arm zone.",
+   "default": 0.042
+  },
+  "torso_nx": {
+   "type": "number",
+   "description": "Torso-side normal threshold.",
+   "default": 0.2
+  },
+  "torsoish_dz": {
+   "type": "number",
+   "description": "Torso-side zone offset above the elbow.",
+   "default": 0.02
+  },
+  "sep_mode": {
+   "enum": [
+    "plane",
+    "normal"
+   ],
+   "default": "plane",
+   "description": "Fused upper-arm separation: plane (cylinder) or normal-based."
+  },
+  "torso_x": {
+   "type": "number",
+   "description": "Log only: torso leak test width.",
+   "default": 0.18
+  },
+  "arm_med": {
+   "type": "number",
+   "description": "Arm bones never reach medially past the shoulder by more than this.",
+   "default": 0.035
+  },
+  "smooth": {
+   "type": "integer",
+   "default": 3,
+   "description": "Laplacian weight smoothing passes."
+  },
+  "cut_bridges": {
+   "type": "boolean",
+   "default": true,
+   "description": "Delete faces bridging arm and body below the cut (fused scan contact)."
+  },
+  "fill_cuts": {
+   "type": "boolean",
+   "default": false,
+   "description": "Close the holes left by cut_bridges / delete (fill_cuts.py)."
+  },
+  "armpit_split": {
+   "type": "object",
+   "additionalProperties": false,
+   "description": "Split a fused armpit (no inner-sleeve wall above the cut) along the crease plane up to the armpit apex; extra smoothing over the shoulder band.",
+   "properties": {
+    "apex_dz": {
+     "type": "number",
+     "description": "Apex above lm.armpit_z.",
+     "default": 0.02
+    },
+    "plane_in": {
+     "type": "number",
+     "description": "Crease plane inset (default arm_r_up)."
+    },
+    "med_x": {
+     "type": "number",
+     "description": "No arm vertices medial of the shoulder by more than this (below the shoulder)."
+    },
+    "upleg_zmax": {
+     "type": "number",
+     "description": "No leg weights above this height (heat leak)."
+    },
+    "smooth_z0": {
+     "type": "number",
+     "description": "Extra smoothing band bottom.",
+     "default": 0.95
+    },
+    "smooth_z1": {
+     "type": "number",
+     "description": "Extra smoothing band top.",
+     "default": 1.3
+    },
+    "smooth_extra": {
+     "type": "integer",
+     "default": 10,
+     "description": "Extra smoothing passes."
+    }
+   }
+  },
+  "springs": {
+   "type": "array",
+   "description": "Extra bone chains for secondary motion (hair, hems, headwear), names prefixed Spring_ by convention.",
+   "items": {
+    "type": "object",
+    "required": [
+     "names",
+     "pts",
+     "parent"
+    ],
+    "additionalProperties": false,
+    "properties": {
+     "names": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "pts": {
+      "type": "array",
+      "items": {
+       "type": "array",
+       "items": {
+        "type": "number"
+       },
+       "minItems": 3,
+       "maxItems": 3
+      },
+      "description": "len(names)+1 joint positions"
+     },
+     "parent": {
+      "type": "string"
+     }
+    }
+   }
+  },
+  "regions": {
+   "type": "array",
+   "description": "Weight regions assigned to (spring) bones by mask; garment / hair variants are data here.",
+   "items": {
+    "type": "object",
+    "required": [
+     "bone",
+     "mask"
+    ],
+    "additionalProperties": false,
+    "properties": {
+     "bone": {
+      "type": "string"
+     },
+     "mask": {
+      "type": "string",
+      "description": "numpy expression over per-vertex arrays x, y, z (Blender coords, m), r, g, b (texture colour 0-255), lum; only `np` is visible (no builtins)"
+     },
+     "w": {
+      "type": "string",
+      "description": "weight expression (default 1)"
+     },
+     "rigid": {
+      "type": "boolean",
+      "description": "excluded from smoothing (e.g. a hard hat)"
+     }
+    }
+   }
+  },
+  "props": {
+   "type": "array",
+   "description": "Simple rigid props joined into the mesh: capped cylinders a -> b made of coloured segments, weighted 1.0 to one bone.",
+   "items": {
+    "type": "object",
+    "required": [
+     "bone",
+     "a",
+     "b"
+    ],
+    "additionalProperties": false,
+    "properties": {
+     "name": {
+      "type": "string"
+     },
+     "bone": {
+      "type": "string"
+     },
+     "a": {
+      "type": "array",
+      "items": {
+       "type": "number"
+      },
+      "minItems": 3,
+      "maxItems": 3
+     },
+     "b": {
+      "type": "array",
+      "items": {
+       "type": "number"
+      },
+      "minItems": 3,
+      "maxItems": 3
+     },
+     "radius": {
+      "type": "number",
+      "description": "m",
+      "default": 0.0045
+     },
+     "color": {
+      "type": "string",
+      "description": "rrggbb if no segments"
+     },
+     "segments": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "additionalProperties": false,
+       "properties": {
+        "length": {
+         "type": [
+          "number",
+          "null"
+         ],
+         "description": "m from the previous segment; null = the rest"
+        },
+        "color": {
+         "type": "string",
+         "pattern": "^[0-9a-fA-F]{6}$"
+        },
+        "radius_scale": {
+         "type": "number"
+        },
+        "verts": {
+         "type": "integer"
+        },
+        "cone": {
+         "type": "boolean"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "hair_variant": {
+   "type": "object",
+   "additionalProperties": false,
+   "description": "Alternate hair meshes shown while a headwear item (hat / cap) is off; built by cast/hair_variants.py (from rig.py or standalone). Positional values are in the REFERENCE HEAD FRAME (Head joint at (0,-0.0044,1.40), Head->HeadTop_End 0.155 m, Blender Z-up, faces -Y, left +X); the body is mapped into it by uniform scale + translation from its own Head bones.",
+   "required": [
+    "source",
+    "headwear_bone",
+    "hair_target"
+   ],
+   "properties": {
+    "source": {
+     "type": "string",
+     "description": "glb of a headwear-free head of the same character (image-to-3D / scan), relative to the config file. Untrusted third-party output: keep outside the repo."
+    },
+    "headwear_bone": {
+     "type": "string",
+     "description": "Bone whose >= 0.5 weight marks the headwear faces (e.g. a Spring_* cap bone)."
+    },
+    "hair_target": {
+     "type": "array",
+     "items": {
+      "type": "number"
+     },
+     "minItems": 3,
+     "maxItems": 3,
+     "description": "sRGB 0-255 median colour the grafted hair is gained to."
+    },
+    "node_name": {
+     "type": "string",
+     "description": "glTF node name of the graft; variants are <node_name>_<id>. Must match what the runtime looks for.",
+     "default": "hair_alt"
+    },
+    "head_bone": {
+     "type": "string",
+     "description": "Bone that carries the hair.",
+     "default": "Head"
+    },
+    "head_top_bone": {
+     "type": "string",
+     "description": "Head end bone (head-frame scale).",
+     "default": "HeadTop_End"
+    },
+    "head_frame": {
+     "type": "object",
+     "description": "Override the head-frame map.",
+     "properties": {
+      "anchor": {
+       "type": "array",
+       "description": "World position mapped onto ref_anchor (default: Head bone head)."
+      },
+      "scale": {
+       "type": "number",
+       "description": "Head size / reference head size (default: Head->HeadTop_End / 0.155)."
+      },
+      "ref_anchor": {
+       "type": "array",
+       "description": "Default (0,-0.0044,1.40)."
+      }
+     }
+    },
+    "blend_regions": {
+     "type": "array",
+     "description": "Optional weight blends for the graft, applied in order (e.g. back / nape hair follows back-hair spring bones).",
+     "items": {
+      "type": "object",
+      "required": [
+       "bone"
+      ],
+      "properties": {
+       "bone": {
+        "type": "string"
+       },
+       "mask": {
+        "type": "string",
+        "description": "numpy bool expression of x, y, z (no builtins)"
+       },
+       "w": {
+        "type": "string",
+        "description": "numpy weight expression of x, y, z, clipped 0..1"
+       }
+      }
+     }
+    },
+    "tris": {
+     "type": "integer",
+     "description": "Graft triangle budget.",
+     "default": 40000
+    },
+    "tex": {
+     "type": "integer",
+     "description": "Graft bake texture size.",
+     "default": 2048
+    },
+    "color_match": {
+     "type": "boolean",
+     "description": "Gain graft hair to hair_target and graft skin to the forehead skin.",
+     "default": true
+    },
+    "nape_z": {
+     "type": "number",
+     "description": "Dark source hair kept down to this height at the sides / back.",
+     "default": 1.36
+    },
+    "front_az": {
+     "type": "number",
+     "description": "Half-width (rad, 0 = front) of the front sector.",
+     "default": 0.9
+    },
+    "near": {
+     "type": "number",
+     "description": "Old body hair hidden where the graft lies within this distance (m).",
+     "default": 0.03
+    },
+    "temple_y": {
+     "type": "number",
+     "description": "In front of this y, old hair is hidden only where a ray hits the graft.",
+     "default": 0.01
+    },
+    "min_old": {
+     "type": "integer",
+     "description": "Leftover old-hair islands smaller than this (verts) are hidden too.",
+     "default": 200
+    },
+    "patch_d": {
+     "type": "number",
+     "description": "Graft skin kept within this distance of the old hair region.",
+     "default": 0.02
+    },
+    "patch_clear": {
+     "type": "number",
+     "description": "Graft side skin closer than this to the body is dropped.",
+     "default": 0.004
+    },
+    "patch_z": {
+     "type": "number",
+     "description": "Nothing of the graft is kept below this height.",
+     "default": 1.33
+    },
+    "front_overlap": {
+     "type": "number",
+     "description": "Front graft kept this far below the rim.",
+     "default": 0.006
+    },
+    "front_band": {
+     "type": "number",
+     "description": "Height of the forehead band wrapped outside the face.",
+     "default": 0.012
+    },
+    "eye_floor": {
+     "type": "number",
+     "description": "Front graft never below this height.",
+     "default": 1.498
+    },
+    "wrap_off": {
+     "type": "number",
+     "description": "Front band offset outside the skin (m).",
+     "default": 0.001
+    },
+    "tuck": {
+     "type": "number",
+     "description": "Cut edges tucked this far inside the body (m).",
+     "default": 0.004
+    },
+    "min_island": {
+     "type": "integer",
+     "description": "Graft islands smaller than this (faces) are dropped.",
+     "default": 300
+    },
+    "head_c": {
+     "type": "array",
+     "description": "Skull centre; only y is used (azimuth origin).",
+     "default": [
+      0,
+      0,
+      1.47
+     ]
+    },
+    "variants": {
+     "type": "object",
+     "description": "Restyled versions {id: variant}: scalp shell + graft cut at `cut` and compressed.",
+     "additionalProperties": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "hl",
+       "cut",
+       "hair_rgb",
+       "brow_rgb"
+      ],
+      "properties": {
+       "hl": {
+        "type": "array",
+        "items": {
+         "type": "array",
+         "minItems": 2,
+         "maxItems": 2
+        },
+        "description": "Painted hairline [[azimuth rad (0 = front .. pi or 'pi' = back), z], ...]."
+       },
+       "cut": {
+        "type": "array",
+        "items": {
+         "type": "array",
+         "minItems": 2,
+         "maxItems": 2
+        },
+        "description": "Where the hair layer is cut, same form as hl."
+       },
+       "side_hl": {
+        "type": "array",
+        "items": {
+         "type": "array",
+         "minItems": 2,
+         "maxItems": 2
+        },
+        "description": "Optional smooth sides/back painted hairline (with cover), same form."
+       },
+       "hair_rgb": {
+        "type": "array",
+        "items": {
+         "type": "number"
+        },
+        "minItems": 3,
+        "maxItems": 3,
+        "description": "Painted short-hair colour, sRGB 0-255."
+       },
+       "brow_rgb": {
+        "type": "array",
+        "items": {
+         "type": "number"
+        },
+        "minItems": 3,
+        "maxItems": 3,
+        "description": "Painted brow colour, sRGB 0-255."
+       },
+       "skin_rgb": {
+        "type": [
+         "array",
+         "null"
+        ],
+        "default": null,
+        "description": "Painted skin; null = sampled from the body."
+       },
+       "gain": {
+        "type": "array",
+        "items": {
+         "type": "number"
+        },
+        "minItems": 3,
+        "maxItems": 3,
+        "default": [
+         1,
+         1,
+         1
+        ],
+        "description": "RGB multiplier on the hair texture in the bake."
+       },
+       "source": {
+        "type": "string",
+        "description": "Own graft head for this variant (then compress=false is typical)."
+       },
+       "graft": {
+        "type": "object",
+        "description": "Graft-parameter overrides for this variant's own source (e.g. hair_target)."
+       },
+       "compress": {
+        "type": "boolean",
+        "description": "Compress the hair layer toward the scalp (false = keep the source length).",
+        "default": true
+       },
+       "cover": {
+        "type": "boolean",
+        "description": "Paint the scalp dark only where the hair layer covers it.",
+        "default": false
+       },
+       "tlen": {
+        "type": "number",
+        "description": "Target hair thickness on top (m).",
+        "default": 0.026
+       },
+       "detail": {
+        "type": "number",
+        "description": "Kept fraction of the source surface detail.",
+        "default": 0.7
+       },
+       "dclip": {
+        "type": "number",
+        "description": "Detail clamp (m).",
+        "default": 0.009
+       },
+       "fade": {
+        "type": "number",
+        "description": "Painted skin->hair fade width (m).",
+        "default": 0.008
+       },
+       "cut_noise": {
+        "type": "number",
+        "description": "Cut-line wobble (m).",
+        "default": 0.004
+       },
+       "fringe_noise": {
+        "type": "number",
+        "description": "Fringe lock length variation (m).",
+        "default": 0.007
+       },
+       "ell_c": {
+        "type": "array",
+        "description": "Skull superellipsoid centre.",
+        "default": [
+         0,
+         0.01,
+         1.484
+        ]
+       },
+       "ell_r": {
+        "type": "array",
+        "description": "Skull radii x,(y),z.",
+        "default": [
+         0.1,
+         0.112,
+         0.094
+        ]
+       },
+       "ell_ry": {
+        "type": "array",
+        "description": "Skull y radius front, back.",
+        "default": [
+         0.117,
+         0.102
+        ]
+       },
+       "ell_n": {
+        "type": "number",
+        "description": "Superellipsoid exponent.",
+        "default": 2.6
+       },
+       "brow_z": {
+        "type": "number",
+        "description": "Brow height.",
+        "default": 1.477
+       },
+       "brow_t": {
+        "type": "number",
+        "description": "Painted brow thickness.",
+        "default": 0.0065
+       },
+       "nape_lo": {
+        "type": "number",
+        "description": "Lowest hidden nape height.",
+        "default": 1.33
+       },
+       "relax": {
+        "type": "integer",
+        "description": "Shell relax passes.",
+        "default": 150
+       },
+       "tex": {
+        "type": "integer",
+        "description": "Variant bake texture size.",
+        "default": 2048
+       },
+       "tris": {
+        "type": "integer",
+        "description": "Hair-layer triangle budget.",
+        "default": 36000
+       },
+       "seam": {
+        "type": "number",
+        "description": "Shell->body colour blend width at the seam.",
+        "default": 0.005
+       },
+       "noise": {
+        "type": "number",
+        "description": "Painted-hair colour noise.",
+        "default": 0.18
+       },
+       "streak": {
+        "type": "array",
+        "description": "Strand streak noise [xy scale, z scale, amplitude].",
+        "default": [
+         700,
+         90,
+         0.45
+        ]
+       },
+       "env_iter": {
+        "type": "integer",
+        "description": "Envelope smoothing passes.",
+        "default": 60
+       },
+       "tuck": {
+        "type": "number",
+        "description": "Hair-layer edge tuck (m).",
+        "default": 0.002
+       },
+       "merge": {
+        "type": "number",
+        "description": "Merge distance for folded shell layers.",
+        "default": 0.0
+       },
+       "shell_cuts": {
+        "type": "integer",
+        "description": "Shell subdivision cuts (paint resolution).",
+        "default": 1
+       },
+       "island_min": {
+        "type": "integer",
+        "description": "Hair-layer islands smaller than this are dropped.",
+        "default": 200
+       },
+       "skin_diffuse": {
+        "type": "boolean",
+        "description": "Diffuse the body's seam skin colours across the shell."
+       },
+       "skin_seed_min": {
+        "type": "number",
+        "description": "Lowest seam-texel luminance used as a skin seed.",
+        "default": 105
+       },
+       "skin_gain": {
+        "type": "number",
+        "description": "Gain on the diffused skin.",
+        "default": 1.0
+       },
+       "cover_smooth": {
+        "type": "integer",
+        "description": "Cover-mask smoothing passes.",
+        "default": 6
+       },
+       "cover_lo": {
+        "type": "number",
+        "description": "Cover-mask lower threshold.",
+        "default": 0.55
+       },
+       "cover_hi": {
+        "type": "number",
+        "description": "Cover-mask upper threshold.",
+        "default": 0.9
+       },
+       "browfix": {
+        "type": "array",
+        "description": "[z0, z1, x_half]: hide + repaint the scan's brows."
+       },
+       "brow_tex": {
+        "type": "object",
+        "description": "Per-texel painted brows {rgb,a,zc,t,x0,x1,arch,tilt}."
+       },
+       "earfix": {
+        "type": "boolean",
+        "description": "Repaint dark scan texels on ear rims / tops."
+       },
+       "repaint_box": {
+        "type": "array",
+        "description": "[x0,y0,y1,z0,z1] mirrored scan-defect patch hidden + repainted."
+       },
+       "ear_tuck": {
+        "type": "array",
+        "description": "[z0, z1, squash]: press pointed ear tops under the hair."
+       },
+       "forehead_fit": {
+        "type": "array",
+        "description": "[z_lo, blend_height]: refit a folded forehead onto one smooth surface."
+       },
+       "forehead_relax": {
+        "type": "integer",
+        "description": "Forehead relax passes.",
+        "default": 120
+       },
+       "edge_clean": {
+        "type": "object",
+        "description": "{az, zmax, erode, smooth, top_z?}: clean the side/back hair edge."
+       },
+       "tip_blunt": {
+        "type": "array",
+        "description": "[z, threshold, iterations]: retract sharp tips."
+       },
+       "spike": {
+        "type": "array",
+        "description": "[knee m, keep fraction, z]: pull down spikes above the envelope."
+       },
+       "front_notuck": {
+        "type": "number",
+        "description": "Below this z in front, fringe tips are not tucked."
+       },
+       "shell_matte": {
+        "type": "array",
+        "description": "[hair specular, hair roughness]; shell faces become matte."
+       }
+      }
+     }
+    }
+   }
+  },
+  "export": {
+   "type": "object",
+   "additionalProperties": false,
+   "properties": {
+    "jpeg": {
+     "type": "boolean",
+     "description": "Export textures as JPEG.",
+     "default": false
+    },
+    "jpeg_quality": {
+     "type": "integer",
+     "description": "",
+     "default": 92
+    }
+   }
+  },
+  "debug_npz": {
+   "type": "boolean",
+   "description": "Write per-side arm classification npz next to out_blend.",
+   "default": false
+  }
+ }
+}

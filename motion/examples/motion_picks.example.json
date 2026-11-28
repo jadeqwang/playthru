@@ -1,0 +1,11 @@
+{
+ "format": "playthru-motion-picks-v1",
+ "notes": "Example project motion picks: which catalogued clips a project uses and how. credits.py reads this at picture lock; download.py --clips-from fetches only these.",
+ "picks": [
+  {"clip": "100style.monk_fw", "use": "picture", "for": "char_a slow walk", "segment_s": [37.3, 7.6]},
+  {"clip": "100style.neutral_fw", "use": "picture", "for": "upper-body pitch reference (make_take.py --neutral)"},
+  {"clip": "cmu.07_01", "use": "analysis", "for": "gait QA calibration"},
+  {"clip": "cmu.35_01", "use": "analysis", "for": "gait QA calibration"}
+ ],
+ "extra_credits": []
+}

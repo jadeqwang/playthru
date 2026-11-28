@@ -1,0 +1,13 @@
+{
+ "format": "playthru-run-v1",
+ "_doc": "Synthetic example run config. Paths are relative to this file. CLI flags override clock.from/to/fps/preroll; --cam picks a shot.",
+ "clock": {"from": 10.0, "to": 15.0, "fps": 30, "preroll": 0.2, "beats": {"period_s": 0.5, "offset_s": 0.25}},
+ "characters": ["char_example.json"],
+ "shots": "shots.example.json",
+ "default_shot": "wide",
+ "set_scene": "res://set/example_set.tscn",
+ "ground_y": 0.0,
+ "cuts": [],
+ "dump": {"config": "example", "surf_every": 4},
+ "options": {"length": {"short": {"clock": {"to": 12.0}}}}
+}

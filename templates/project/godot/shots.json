@@ -1,0 +1,12 @@
+{
+ "format": "playthru-shots-v1",
+ "_doc": "Synthetic example shot list. track: per-frame keys at camera_fps (t, pos, quat_xyzw looking down -Z, fov_y_deg vertical), inline or from a file.",
+ "camera_fps": 30,
+ "shots": {
+  "wide": {"mode": "track", "t": [10.0, 15.0], "pos": [[0.0, 1.5, 6.0], [1.0, 1.5, 6.0]], "quat_xyzw": [[0, 0, 0, 1], [0, 0, 0, 1]], "fov_y_deg": [40, 40], "near": 0.05, "far": 400},
+  "from_file": {"mode": "track", "file": "scene.json", "key": "cameras/wide", "fps_key": "camera_fps"},
+  "close": {"mode": "follow", "target": "char_a", "bone": "Spine", "view": "front", "dist": 1.25, "fov": 38},
+  "head": {"mode": "follow_head", "target": "char_a", "view": "q34", "dist": 0.6, "fov": 30},
+  "fret": {"mode": "follow_instrument", "target": "char_a", "view": "face", "dist": 0.5, "fov": 30}
+ }
+}

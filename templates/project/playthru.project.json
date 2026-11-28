@@ -1,0 +1,29 @@
+{
+ "format": "playthru-project-v1",
+ "name": "example",
+ "_doc": "One video = one project folder of DATA on top of playthru. Paths are relative to this folder. Nothing here is code; nothing project-specific goes into the toolkit. Copy with templates/new_project.py.",
+ "song": {
+  "audio": "song/song.mp3",
+  "beats": "song/beats.json",
+  "_doc": "audio stays in the project (never in the toolkit repo). All times everywhere are song seconds."
+ },
+ "paths": {
+  "characters": "assets/characters",
+  "props": "assets/props",
+  "anim": "assets/anim",
+  "out": "out"
+ },
+ "cast": {"char_a": "cast/char_a.json"},
+ "shots": "shots/shots.json",
+ "motion": {"catalog": "motion/catalog.json", "picks": "motion/picks.json", "library_dir": "~/.cache/playthru/mocap"},
+ "look": "look/look.json",
+ "godot": {"project": "godot", "presets": "godot/presets.json"},
+ "qa": {
+  "mesh": {"glb": "assets/characters/{id}.glb", "anim_glob": "assets/anim/{id}_*_song.glb"},
+  "guitar": {"arm_checks_from_s": null},
+  "gait": {"characters": ["char_a"]},
+  "thresholds": {}
+ },
+ "review": {"pages": "review"},
+ "credits": {"_doc": "generated at picture lock: python3 motion/credits.py --project . (catalog licences + credit lines of the clips in motion/picks.json), plus software / model credits listed here", "extra": ["Godot Engine (MIT)"]}
+}

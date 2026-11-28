@@ -1,0 +1,22 @@
+{
+  "_doc": "clean_v1: minimal example of a second look (shows that a look is just data): no motion blur, no colour script / mask pass, light bloom, plain ACES, a little AO, no fog. Unit scale 1 (parameters in metres). Not production-matched.",
+  "name": "clean_v1",
+  "description": "Neutral ACES look: light AO + bloom, no motion blur, no colour script.",
+  "resolution": [960, 540],
+  "msaa_3d": 4,
+  "unit_scale": 1.0,
+  "mblur_samples": 1,
+  "shutter": 0.5,
+  "fps": 30,
+  "post3d": {"dof": 0.0, "ao": 0.5, "ao_radius": 0.3, "ao_thickness": 0.2, "atmos": 0.0, "rays": 0.0},
+  "bloom": {"enabled": true, "threshold": 1.0, "strength": 0.2, "radius": 0.4},
+  "passes": [
+    {"name": "final", "shader": "final", "hdr": false, "params": {
+      "tone": 1.0, "exposure": 0.6, "saturation": 1.0, "contrast": 1.0, "grade": 0.0, "cs_on": 0.0, "vignette": 0.2, "grain": 0.0}}
+  ],
+  "sky": {"env_intensity": 0.8, "hemi_intensity": 0.0, "sky_clouds": 0.0},
+  "environment": {"sky": "playthru", "ambient_energy": 1.0, "radiance_size": 128},
+  "mask": {"enabled": false},
+  "lights": {},
+  "render": {}
+}

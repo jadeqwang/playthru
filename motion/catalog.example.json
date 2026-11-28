@@ -1,0 +1,521 @@
+{
+ "$schema": "./catalog.schema.json",
+ "format": "playthru-mocap-catalog-v1",
+ "notes": "Example catalog: the datasets and clips the first production used (walk references and a style walk). Pace / speed were measured with the qa gait tool (Zeni events) on the listed files; values for whole files are approximate (styles vary within a file).",
+ "datasets": {
+  "100style": {
+   "name": "100STYLE Dataset",
+   "homepage": "https://zenodo.org/records/8127870",
+   "authors": [
+    "Ian Mason",
+    "Sebastian Starke",
+    "Taku Komura"
+   ],
+   "doi": "10.1145/3522618",
+   "licence": "CC-BY-4.0",
+   "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+   "commercial_use": "yes",
+   "redistribution": "attribution",
+   "credit": "100STYLE dataset – Ian Mason (CC BY 4.0)",
+   "verification": {
+    "status": "verified",
+    "date": "2026-11-28",
+    "how": "Zenodo API record 8127870: metadata.license.id = cc-by-4.0, creators Mason/Starke/Komura, DOI 10.1145/3522618. Credit wording as chosen for the first production's end credits."
+   },
+   "fps": 60,
+   "skeleton": "100style-bvh",
+   "units": "cm, Y up",
+   "download": {
+    "kind": "zip-range",
+    "url": "https://zenodo.org/api/records/8127870/files/100STYLE.zip/content",
+    "archive_md5": "3cf627852fd8192024c04a8d0ef49583",
+    "archive_bytes": 1468515354
+   },
+   "notes": "BVH, 60 fps, no fingers. Files per style: <Style>/<Style>_<type>.bvh (FW = forward walk; other locomotion types BW, SW, FR, ... exist). Frame_Cuts.csv gives the frame ranges per locomotion type, Dataset_List.csv the style descriptions. The 14.7 GB labelled-data zip is not needed."
+  },
+  "cmu": {
+   "name": "CMU Graphics Lab Motion Capture Database",
+   "homepage": "http://mocap.cs.cmu.edu/",
+   "licence": "CMU-mocap-terms",
+   "licence_url": "http://mocap.cs.cmu.edu/",
+   "licence_text": "\"This data is free for use in research projects. You may include this data in commercially-sold products, but you may not resell this data directly, even in converted form.\" (home page; the page also says \"This dataset of motions is free for all uses.\")",
+   "commercial_use": "yes",
+   "redistribution": "no",
+   "credit": "Motion capture data from mocap.cs.cmu.edu (CMU Graphics Lab Motion Capture Database), created with funding from NSF EIA-0196217.",
+   "acknowledgement": "The data used in this project was obtained from mocap.cs.cmu.edu. The database was created with funding from NSF EIA-0196217.",
+   "verification": {
+    "status": "verified",
+    "date": "2026-11-27",
+    "how": "mocap.cs.cmu.edu home page text (saved copy). The credit line is our wording built from the acknowledgement CMU asks for; the acknowledgement text is verbatim."
+   },
+   "fps": 120,
+   "skeleton": "cmu-asf",
+   "units": "inches x ASF length scale, Y up",
+   "download": {
+    "kind": "files",
+    "url_template": "http://mocap.cs.cmu.edu/subjects/{file}",
+    "delay_s": 2.0
+   },
+   "notes": "The site asks: \"Please don't crawl this database!\" -> download.py fetches only the catalogued files, with a delay. Each subject has its own calibrated skeleton (.asf); one person may appear under several subject numbers."
+  }
+ },
+ "clips": [
+  {
+   "id": "100style.armsbyside_fw",
+   "dataset": "100style",
+   "file": "100STYLE/ArmsBySide/ArmsBySide_FW.bvh",
+   "source_url": "https://zenodo.org/records/8127870",
+   "licence": "CC-BY-4.0",
+   "credit": "100STYLE dataset – Ian Mason (CC BY 4.0)",
+   "tags": [
+    "walk",
+    "forward",
+    "style:armsbyside"
+   ],
+   "pace_spm": 92,
+   "speed_mps": null,
+   "fps": 60,
+   "frames": 7622,
+   "skeleton": "100style-bvh",
+   "sha256": "75f47b0878f58eb9dd07794fd471d7120f38267fdeb52f423526b357f4e542b3",
+   "measured_by": "qa gait tool (Zeni heel strikes), whole file or steady segment"
+  },
+  {
+   "id": "100style.balance_fw",
+   "dataset": "100style",
+   "file": "100STYLE/Balance/Balance_FW.bvh",
+   "source_url": "https://zenodo.org/records/8127870",
+   "licence": "CC-BY-4.0",
+   "credit": "100STYLE dataset – Ian Mason (CC BY 4.0)",
+   "tags": [
+    "walk",
+    "forward",
+    "style:balance",
+    "slow"
+   ],
+   "pace_spm": 54,
+   "speed_mps": null,
+   "fps": 60,
+   "frames": 13672,
+   "skeleton": "100style-bvh",
+   "sha256": "4c92998563f9112c4ff2866bb76a7bb685f9555c255c0f5fa2d214b8809b18f9",
+   "measured_by": "qa gait tool (Zeni heel strikes), whole file or steady segment",
+   "notes": "little / no double support"
+  },
+  {
+   "id": "100style.elated_fw",
+   "dataset": "100style",
+   "file": "100STYLE/Elated/Elated_FW.bvh",
+   "source_url": "https://zenodo.org/records/8127870",
+   "licence": "CC-BY-4.0",
+   "credit": "100STYLE dataset – Ian Mason (CC BY 4.0)",
+   "tags": [
+    "walk",
+    "forward",
+    "style:elated"
+   ],
+   "pace_spm": null,
+   "speed_mps": null,
+   "fps": 60,
+   "frames": 5223,
+   "skeleton": "100style-bvh",
+   "sha256": "c7dd0a6b9c85d6cac9946ac403f173facbdea06e227d3c57b1a1d40b6725f9e2"
+  },
+  {
+   "id": "100style.handsinpockets_fw",
+   "dataset": "100style",
+   "file": "100STYLE/HandsInPockets/HandsInPockets_FW.bvh",
+   "source_url": "https://zenodo.org/records/8127870",
+   "licence": "CC-BY-4.0",
+   "credit": "100STYLE dataset – Ian Mason (CC BY 4.0)",
+   "tags": [
+    "walk",
+    "forward",
+    "style:handsinpockets"
+   ],
+   "pace_spm": null,
+   "speed_mps": 0.85,
+   "fps": 60,
+   "frames": 7399,
+   "skeleton": "100style-bvh",
+   "sha256": "3847a48fb088f846643608eebceb7999c92347d0bb09c07cc8a556f819d341da",
+   "measured_by": "qa gait tool (Zeni heel strikes), whole file or steady segment"
+  },
+  {
+   "id": "100style.heavyset_fw",
+   "dataset": "100style",
+   "file": "100STYLE/Heavyset/Heavyset_FW.bvh",
+   "source_url": "https://zenodo.org/records/8127870",
+   "licence": "CC-BY-4.0",
+   "credit": "100STYLE dataset – Ian Mason (CC BY 4.0)",
+   "tags": [
+    "walk",
+    "forward",
+    "style:heavyset"
+   ],
+   "pace_spm": 94,
+   "speed_mps": null,
+   "fps": 60,
+   "frames": 7464,
+   "skeleton": "100style-bvh",
+   "sha256": "852619771cc9155891c6b42abc1c289a6d866dbbe363674e151ff70bd5fe72af",
+   "measured_by": "qa gait tool (Zeni heel strikes), whole file or steady segment"
+  },
+  {
+   "id": "100style.leanback_fw",
+   "dataset": "100style",
+   "file": "100STYLE/LeanBack/LeanBack_FW.bvh",
+   "source_url": "https://zenodo.org/records/8127870",
+   "licence": "CC-BY-4.0",
+   "credit": "100STYLE dataset – Ian Mason (CC BY 4.0)",
+   "tags": [
+    "walk",
+    "forward",
+    "style:leanback"
+   ],
+   "pace_spm": null,
+   "speed_mps": null,
+   "fps": 60,
+   "frames": 8808,
+   "skeleton": "100style-bvh",
+   "sha256": "4c06dcfe8fc59479728c3f3a9dc9591d94ae8312b21fdc9316a44397e5eebb48"
+  },
+  {
+   "id": "100style.monk_fw",
+   "dataset": "100style",
+   "file": "100STYLE/Monk/Monk_FW.bvh",
+   "source_url": "https://zenodo.org/records/8127870",
+   "licence": "CC-BY-4.0",
+   "credit": "100STYLE dataset – Ian Mason (CC BY 4.0)",
+   "tags": [
+    "walk",
+    "forward",
+    "style:monk",
+    "slow"
+   ],
+   "pace_spm": 72.7,
+   "speed_mps": 0.536,
+   "fps": 60,
+   "frames": 9536,
+   "skeleton": "100style-bvh",
+   "sha256": "078f0517be4ed7802c0d8406d4a8126f797f2c556292a02d7d319c5c1e1206f6",
+   "measured_by": "qa gait tool (Zeni heel strikes), whole file or steady segment",
+   "notes": "Head bowed, hands clasped (head-top pitch ~66 deg vs Neutral ~23): use lower body + pelvis, correct chest/neck/head pitch toward Neutral (make_take.py --neutral). Cadence ~ a slow half-time beat."
+  },
+  {
+   "id": "100style.neutral_fw",
+   "dataset": "100style",
+   "file": "100STYLE/Neutral/Neutral_FW.bvh",
+   "source_url": "https://zenodo.org/records/8127870",
+   "licence": "CC-BY-4.0",
+   "credit": "100STYLE dataset – Ian Mason (CC BY 4.0)",
+   "tags": [
+    "walk",
+    "forward",
+    "style:neutral"
+   ],
+   "pace_spm": 87,
+   "speed_mps": 0.85,
+   "fps": 60,
+   "frames": 7896,
+   "skeleton": "100style-bvh",
+   "sha256": "2f28800baa299547c42c257d1c926172542a1e69b46a3d3e6aa0aded0e9b40f6",
+   "measured_by": "qa gait tool (Zeni heel strikes), whole file or steady segment",
+   "notes": "reference for upper-body pitch correction (make_take.py --neutral)"
+  },
+  {
+   "id": "100style.old_fw",
+   "dataset": "100style",
+   "file": "100STYLE/Old/Old_FW.bvh",
+   "source_url": "https://zenodo.org/records/8127870",
+   "licence": "CC-BY-4.0",
+   "credit": "100STYLE dataset – Ian Mason (CC BY 4.0)",
+   "tags": [
+    "walk",
+    "forward",
+    "style:old",
+    "slow"
+   ],
+   "pace_spm": 69,
+   "speed_mps": 0.24,
+   "fps": 60,
+   "frames": 16010,
+   "skeleton": "100style-bvh",
+   "sha256": "382d2685a3cc928c696974d79fc6d710a154830beff39e2239270ec15b5e3a84",
+   "measured_by": "qa gait tool (Zeni heel strikes), whole file or steady segment"
+  },
+  {
+   "id": "100style.proud_fw",
+   "dataset": "100style",
+   "file": "100STYLE/Proud/Proud_FW.bvh",
+   "source_url": "https://zenodo.org/records/8127870",
+   "licence": "CC-BY-4.0",
+   "credit": "100STYLE dataset – Ian Mason (CC BY 4.0)",
+   "tags": [
+    "walk",
+    "forward",
+    "style:proud"
+   ],
+   "pace_spm": null,
+   "speed_mps": null,
+   "fps": 60,
+   "frames": 6563,
+   "skeleton": "100style-bvh",
+   "sha256": "dde403f6e8a64f1ff13689354d6b3e495c41c295fe364c620965ba98beeb7dca"
+  },
+  {
+   "id": "100style.stiff_fw",
+   "dataset": "100style",
+   "file": "100STYLE/Stiff/Stiff_FW.bvh",
+   "source_url": "https://zenodo.org/records/8127870",
+   "licence": "CC-BY-4.0",
+   "credit": "100STYLE dataset – Ian Mason (CC BY 4.0)",
+   "tags": [
+    "walk",
+    "forward",
+    "style:stiff"
+   ],
+   "pace_spm": 104,
+   "speed_mps": null,
+   "fps": 60,
+   "frames": 9587,
+   "skeleton": "100style-bvh",
+   "sha256": "3ae4503f9f84faadbb03546bf32195b374c2d21842449c6448da8667c9424eb7",
+   "measured_by": "qa gait tool (Zeni heel strikes), whole file or steady segment"
+  },
+  {
+   "id": "100style.strutting_fw",
+   "dataset": "100style",
+   "file": "100STYLE/Strutting/Strutting_FW.bvh",
+   "source_url": "https://zenodo.org/records/8127870",
+   "licence": "CC-BY-4.0",
+   "credit": "100STYLE dataset – Ian Mason (CC BY 4.0)",
+   "tags": [
+    "walk",
+    "forward",
+    "style:strutting"
+   ],
+   "pace_spm": 91,
+   "speed_mps": 0.63,
+   "fps": 60,
+   "frames": 8938,
+   "skeleton": "100style-bvh",
+   "sha256": "bd56c27cbc6a40a6626f45cd28a7fd805f08ea09eeaf9645fb487dc8c2ba49d6",
+   "measured_by": "qa gait tool (Zeni heel strikes), whole file or steady segment"
+  },
+  {
+   "id": "100style.dataset_list",
+   "dataset": "100style",
+   "file": "100STYLE/Dataset_List.csv",
+   "source_url": "https://zenodo.org/records/8127870",
+   "licence": "CC-BY-4.0",
+   "credit": "100STYLE dataset – Ian Mason (CC BY 4.0)",
+   "tags": [
+    "meta"
+   ],
+   "pace_spm": null,
+   "speed_mps": null,
+   "fps": 60,
+   "skeleton": "none",
+   "sha256": "f4db941e17b11f698d577044ca75543a72ba6e4cef77c6054de37e5ecd8c859c",
+   "notes": "dataset metadata (not motion)"
+  },
+  {
+   "id": "100style.frame_cuts",
+   "dataset": "100style",
+   "file": "100STYLE/Frame_Cuts.csv",
+   "source_url": "https://zenodo.org/records/8127870",
+   "licence": "CC-BY-4.0",
+   "credit": "100STYLE dataset – Ian Mason (CC BY 4.0)",
+   "tags": [
+    "meta"
+   ],
+   "pace_spm": null,
+   "speed_mps": null,
+   "fps": 60,
+   "skeleton": "none",
+   "sha256": "e3c1d2beab6486e083622cef6a5402fe9b20edc75a9963ea30675c67ec29ee82",
+   "notes": "dataset metadata (not motion)"
+  },
+  {
+   "id": "cmu.07_01",
+   "dataset": "cmu",
+   "file": "07/07_01.amc",
+   "extra_files": [
+    "07/07.asf"
+   ],
+   "source_url": "http://mocap.cs.cmu.edu/search.php?subjectnumber=7",
+   "licence": "CMU-mocap-terms",
+   "credit": "Motion capture data from mocap.cs.cmu.edu (CMU Graphics Lab Motion Capture Database), created with funding from NSF EIA-0196217.",
+   "tags": [
+    "walk",
+    "forward",
+    "reference"
+   ],
+   "pace_spm": null,
+   "speed_mps": null,
+   "fps": 120,
+   "frames": 316,
+   "skeleton": "cmu-asf",
+   "sha256": "3ca8e8b834481c97c32e9dd555f8c9023e33b6c52d93c9d556c83570204bf3f2",
+   "extra_sha256": {
+    "07/07.asf": "c29414591d76a34885bff0b04a2666bf9659f869751a2549591c55277cf95b04"
+   },
+   "notes": "Used as a real-walk reference for gait QA calibration. Subjects 07 / 35 measured at 104-111 spm, 1.3-1.4 m/s (range over the clips, not per clip).",
+   "verification": {
+    "status": "partial",
+    "how": "file hashes verified; motion description (walk) from use, CMU per-motion description text not re-checked"
+   }
+  },
+  {
+   "id": "cmu.07_02",
+   "dataset": "cmu",
+   "file": "07/07_02.amc",
+   "extra_files": [
+    "07/07.asf"
+   ],
+   "source_url": "http://mocap.cs.cmu.edu/search.php?subjectnumber=7",
+   "licence": "CMU-mocap-terms",
+   "credit": "Motion capture data from mocap.cs.cmu.edu (CMU Graphics Lab Motion Capture Database), created with funding from NSF EIA-0196217.",
+   "tags": [
+    "walk",
+    "forward",
+    "reference"
+   ],
+   "pace_spm": null,
+   "speed_mps": null,
+   "fps": 120,
+   "frames": 329,
+   "skeleton": "cmu-asf",
+   "sha256": "a6062c6c6bce037241d345ca8d802ab36a5cf003b60f759aa7b1db545219c065",
+   "extra_sha256": {
+    "07/07.asf": "c29414591d76a34885bff0b04a2666bf9659f869751a2549591c55277cf95b04"
+   },
+   "notes": "Used as a real-walk reference for gait QA calibration. Subjects 07 / 35 measured at 104-111 spm, 1.3-1.4 m/s (range over the clips, not per clip).",
+   "verification": {
+    "status": "partial",
+    "how": "file hashes verified; motion description (walk) from use, CMU per-motion description text not re-checked"
+   }
+  },
+  {
+   "id": "cmu.08_01",
+   "dataset": "cmu",
+   "file": "08/08_01.amc",
+   "extra_files": [
+    "08/08.asf"
+   ],
+   "source_url": "http://mocap.cs.cmu.edu/search.php?subjectnumber=8",
+   "licence": "CMU-mocap-terms",
+   "credit": "Motion capture data from mocap.cs.cmu.edu (CMU Graphics Lab Motion Capture Database), created with funding from NSF EIA-0196217.",
+   "tags": [
+    "walk",
+    "forward",
+    "reference"
+   ],
+   "pace_spm": null,
+   "speed_mps": null,
+   "fps": 120,
+   "frames": 277,
+   "skeleton": "cmu-asf",
+   "sha256": "419bd4d87d873de13a57791f12008b107acc4a24abbc678332423390921d082c",
+   "extra_sha256": {
+    "08/08.asf": "bcef1f4ec4741c1790ad488504fb0d46f2bf8409f75c7b9c88955f03c39852c9"
+   },
+   "notes": "Used as a real-walk reference for gait QA calibration (not in the measured table).",
+   "verification": {
+    "status": "partial",
+    "how": "file hashes verified; motion description (walk) from use, CMU per-motion description text not re-checked"
+   }
+  },
+  {
+   "id": "cmu.08_02",
+   "dataset": "cmu",
+   "file": "08/08_02.amc",
+   "extra_files": [
+    "08/08.asf"
+   ],
+   "source_url": "http://mocap.cs.cmu.edu/search.php?subjectnumber=8",
+   "licence": "CMU-mocap-terms",
+   "credit": "Motion capture data from mocap.cs.cmu.edu (CMU Graphics Lab Motion Capture Database), created with funding from NSF EIA-0196217.",
+   "tags": [
+    "walk",
+    "forward",
+    "reference"
+   ],
+   "pace_spm": null,
+   "speed_mps": null,
+   "fps": 120,
+   "frames": 309,
+   "skeleton": "cmu-asf",
+   "sha256": "0e4e5a9952f33a87f6c170000268bbff2826f44801701906c5ad9b7026a27551",
+   "extra_sha256": {
+    "08/08.asf": "bcef1f4ec4741c1790ad488504fb0d46f2bf8409f75c7b9c88955f03c39852c9"
+   },
+   "notes": "Used as a real-walk reference for gait QA calibration (not in the measured table).",
+   "verification": {
+    "status": "partial",
+    "how": "file hashes verified; motion description (walk) from use, CMU per-motion description text not re-checked"
+   }
+  },
+  {
+   "id": "cmu.35_01",
+   "dataset": "cmu",
+   "file": "35/35_01.amc",
+   "extra_files": [
+    "35/35.asf"
+   ],
+   "source_url": "http://mocap.cs.cmu.edu/search.php?subjectnumber=35",
+   "licence": "CMU-mocap-terms",
+   "credit": "Motion capture data from mocap.cs.cmu.edu (CMU Graphics Lab Motion Capture Database), created with funding from NSF EIA-0196217.",
+   "tags": [
+    "walk",
+    "forward",
+    "reference"
+   ],
+   "pace_spm": null,
+   "speed_mps": null,
+   "fps": 120,
+   "frames": 358,
+   "skeleton": "cmu-asf",
+   "sha256": "0743f4ea48e7e199cd56b2810b5ce81f8ede08d32ff79aa4e363c44cc4fe33aa",
+   "extra_sha256": {
+    "35/35.asf": "2a8e2eda3c0d7d828566b2a9a8ab36b2b8b3864110574e8b73c8f069fded416c"
+   },
+   "notes": "Used as a real-walk reference for gait QA calibration. Subjects 07 / 35 measured at 104-111 spm, 1.3-1.4 m/s (range over the clips, not per clip).",
+   "verification": {
+    "status": "partial",
+    "how": "file hashes verified; motion description (walk) from use, CMU per-motion description text not re-checked"
+   }
+  },
+  {
+   "id": "cmu.35_02",
+   "dataset": "cmu",
+   "file": "35/35_02.amc",
+   "extra_files": [
+    "35/35.asf"
+   ],
+   "source_url": "http://mocap.cs.cmu.edu/search.php?subjectnumber=35",
+   "licence": "CMU-mocap-terms",
+   "credit": "Motion capture data from mocap.cs.cmu.edu (CMU Graphics Lab Motion Capture Database), created with funding from NSF EIA-0196217.",
+   "tags": [
+    "walk",
+    "forward",
+    "reference"
+   ],
+   "pace_spm": null,
+   "speed_mps": null,
+   "fps": 120,
+   "frames": 406,
+   "skeleton": "cmu-asf",
+   "sha256": "c2573ac32712c503d0d957a4708e0f3488348269485cdc7b00266b44d116c903",
+   "extra_sha256": {
+    "35/35.asf": "2a8e2eda3c0d7d828566b2a9a8ab36b2b8b3864110574e8b73c8f069fded416c"
+   },
+   "notes": "Used as a real-walk reference for gait QA calibration. Subjects 07 / 35 measured at 104-111 spm, 1.3-1.4 m/s (range over the clips, not per clip).",
+   "verification": {
+    "status": "partial",
+    "how": "file hashes verified; motion description (walk) from use, CMU per-motion description text not re-checked"
+   }
+  }
+ ]
+}

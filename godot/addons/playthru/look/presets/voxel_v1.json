@@ -1,0 +1,45 @@
+{
+  "_doc": "voxel_v1: warm sunset voxel-world look, matched in Godot against a three.js reference render of a first production (blind A/B; world-only dE2000 ~2.3-2.6, SSIM ~0.88-0.92 at 960x540). Values are the steady-state of the matched shot; distances are in reference units (unit_scale = 44.375 per metre). Animate per shot with PlaythruLook.set_param().",
+  "name": "voxel_v1",
+  "description": "GTAO + DOF + height fog + god rays, Unreal-style bloom, 8 x 0.33 sub-frame motion blur, ACES + split-tone grade + colour script (desaturated warm world, masked cast keeps its colour), vignette, grain.",
+  "resolution": [960, 540],
+  "msaa_3d": 4,
+  "unit_scale": 44.375,
+  "mblur_samples": 8,
+  "shutter": 0.33,
+  "fps": 30,
+  "noise_period": 64,
+  "post3d_shader": "",
+  "post3d": {
+    "dof": 0.15, "dof_focus": 216.0, "dof_max_px": 10.0,
+    "ao": 0.8, "ao_radius": 7.0, "ao_distance_exp": 1.6, "ao_thickness": 4.0, "ao_scale": 1.25, "ao_falloff": 1.0,
+    "atmos": 0.5, "atmos_dist_offset": 650.0, "atmos_density": 0.00035, "atmos_height_falloff": 0.004, "atmos_base_y": -200.0,
+    "rays": 0.35, "rays_tint": [1.6, 1.25, 1.0], "rays_decay": 0.975
+  },
+  "bloom": {"enabled": true, "threshold": 1.2, "smooth_width": 0.01, "strength": 0.35, "radius": 0.6, "kernel_radii": [3, 5, 7, 9, 11]},
+  "passes": [
+    {"name": "final", "shader": "final", "hdr": false, "params": {
+      "tone": 1.0, "exposure": 0.6, "flat_gain": 1.0, "saturation": 1.12, "contrast": 1.13,
+      "grade": 1.0, "grade_high": [0.035, 0.012, -0.03], "grade_low": [-0.02, 0.0, 0.03],
+      "cs_on": 1.0, "cs_sat": 0.3, "cs_tint_amt": 0.75, "cs_tint": [1.094438, 0.989554, 0.825389], "cs_keep_amt": 1.0,
+      "cs_prot_l": 2.0, "cs_prot_sat": 0.8,
+      "lift": 0.0, "lift_color": [1.0, 1.08, 1.3], "vignette": 0.38, "grain": 0.016
+    }}
+  ],
+  "sky": {
+    "sky_sun_color": [1.0, 0.62, 0.30], "sky_zenith": [0.075, 0.17, 0.40], "sky_mid_away": [0.32, 0.42, 0.66], "sky_mid_sun": [0.78, 0.62, 0.55],
+    "sky_hz_away": [0.82, 0.58, 0.58], "sky_hz_sun": [1.45, 0.72, 0.32], "sky_below": [0.30, 0.26, 0.30],
+    "sky_glow_wide": [1.3, 0.55, 0.18], "sky_glow_tight": [1.6, 0.95, 0.45], "sky_clouds": 1.0,
+    "sky_cloud_lit": [1.7, 1.0, 0.55], "sky_cloud_shade": [0.50, 0.40, 0.48], "sky_cloud_drift": [0.012, 0.004], "sky_sun_disc": [40.0, 26.0, 13.0],
+    "env_intensity": 0.55, "env_ground": [0.20, 0.19, 0.14], "env_sun_lobe": [12.0, 7.0, 3.0],
+    "hemi_sky": [0.42, 0.56, 1.0], "hemi_ground": [0.64, 0.52, 0.42], "hemi_intensity": 0.3
+  },
+  "environment": {"sky": "playthru", "ambient_energy": 1.0, "radiance_size": 256},
+  "mask": {"enabled": true, "layer": 20, "group": "playthru_cs_exempt", "occluders": true},
+  "lights": {
+    "sun": {"color_linear": [1.0, 0.68, 0.39], "intensity_ref": 3.6,
+      "shadow": {"enabled": true, "splits": 4, "blur": 1.0, "bias": 0.03, "normal_bias": 1.0, "blend_splits": true, "max_distance": 0.0}},
+    "fill": {"color_linear": [1.0, 0.85, 0.7], "intensity_ref": 0.95, "shadow": {"enabled": false}}
+  },
+  "render": {"directional_shadow_size": 8192, "soft_shadow_filter_quality": 3}
+}

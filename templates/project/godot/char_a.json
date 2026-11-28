@@ -1,0 +1,32 @@
+{
+ "format": "playthru-character-v1",
+ "_doc": "Synthetic example character (neutral id). Paths relative to this file. See godot/README.md for every field.",
+ "id": "char_a",
+ "model": "../assets/characters/char_a.glb",
+ "height_m": 1.65,
+ "timemap": "anim/timemap_char_a.json",
+ "clips": {"song": "../assets/anim/char_a_walk_song.glb", "song_t0": 10.0, "take": "../assets/anim/char_a_walk.glb", "loop_window": [0.5, 1.6], "fade_s": 0.3},
+ "start_t": "timemap:tA",
+ "present_from": 10.2,
+ "active_range": [10.0, 14.9],
+ "placement": {"mode": "fit_path", "path_file": "scene.json", "path_key": "characters/char_a/hips_xz", "fit_to": 14.9},
+ "offset": {"vector": [0.0, 0.0, 0.15], "ease": [12.0, 12.6]},
+ "feet_ik": {"enabled": true, "lock_height_m": 0.03},
+ "springs": {"prefix": "Spring_", "stiffness": 1.2, "drag": 0.4, "gravity": 0.3, "radius": 0.02, "end_length": 0.08,
+  "overrides": [{"contains": "Hem", "stiffness": 2.0}]},
+ "flights": [],
+ "hidden_meshes": [],
+ "surface_exclude": [],
+ "instrument": {
+  "config": "guitar_solid_body.json",
+  "placement": {"cx": -0.10, "cy": 0.12, "up": 18.0, "fw": 18.0, "tilt": 10.0, "strum_x": 0.0},
+  "strap": {"mode": "ribbon"},
+  "free_hands": [{"hand": "Right", "window": [13.0, 13.6], "blend_s": 0.1}]
+ },
+ "options": {
+  "walk": {"mocap": {"clips": {"song": "../assets/anim/char_a_mocapwalk_song.glb", "take": "../assets/anim/char_a_mocapwalk.glb", "loop_window": [0.5, 2.1]},
+    "timemap": "anim/timemap_char_a_mocapwalk.json", "placement": {"mode": "fixed", "position": "timemap:place"}, "offset": {"vector": [0, 0, 0]}}},
+  "fret": {"hold": {"instrument": {"fret_hold": {"pose": "fret/pose_char_a_solid_body_A5.json", "apply": true}}}},
+  "strap": {"surface": {"instrument": {"strap": {"mode": "surface"}}}}
+ }
+}

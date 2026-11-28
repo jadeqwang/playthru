@@ -1,0 +1,11 @@
+; playthru look smoke test: a few primitive boxes + sun + camera wrapped by PlaythruLook (preset voxel_v1).
+; The addon is reached through the symlink addons -> ../../addons (res://addons/playthru/look/...).
+config_version=5
+
+[application]
+config/name="playthru_look_smoke"
+run/main_scene="res://main.tscn"
+
+[display]
+window/size/viewport_width=320
+window/size/viewport_height=180

@@ -1,0 +1,18 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://smoke.gd" id="1"]
+[ext_resource type="Script" path="res://addons/playthru/look/playthru_look.gd" id="2"]
+
+[node name="Smoke" type="Node"]
+script = ExtResource("1")
+
+[node name="Look" type="Node" parent="."]
+script = ExtResource("2")
+
+[node name="Camera" type="Camera3D" parent="Look"]
+transform = Transform3D(0.8660254, -0.2241439, 0.4472136, 0, 0.8944272, 0.4472136, -0.5, -0.3882286, 0.7745967, 6, 4, 8)
+fov = 50.0
+
+[node name="Sun" type="DirectionalLight3D" parent="Look" groups=["playthru_sun"]]
+transform = Transform3D(0.9, 0.3, -0.31, 0, 0.72, 0.69, 0.43, -0.62, 0.65, 0, 10, 0)
+shadow_enabled = true

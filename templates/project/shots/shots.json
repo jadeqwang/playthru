@@ -1,0 +1,8 @@
+{
+ "format": "playthru-shots-v1",
+ "_doc": "shot list. Each shot: song-time range, camera (keyed json or rig), who is in it, which look preset, QA notes (who walks ordinarily = gait checked). Cuts between shots are listed in the pose dump 'cuts'.",
+ "shots": [
+  {"id": "s01", "t0": 8.5, "t1": 13.5, "camera": "shots/cams/s01.json", "cast": ["char_a"], "look": "voxel_v1",
+   "qa": {"gait": ["char_a"], "free_windows": {}}, "note": "char_a walks toward camera"}
+ ]
+}

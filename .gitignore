@@ -1,0 +1,21 @@
+# playthru: never commit generated output, downloads or project assets
+__pycache__/
+*.pyc
+.venv/
+node_modules/
+.godot/
+*.import
+out/
+_raw/
+_work/
+downloads/
+*.bak
+*.blend1
+.env
+.env.*
+# project data belongs in the consuming project, not here
+/projects/
+
+# private working notes (contain provenance paths / names of the first production): keep local, do not publish
+/CHECKPOINT.md
+/docs/checkpoints/

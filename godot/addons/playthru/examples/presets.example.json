@@ -1,0 +1,9 @@
+{
+ "_doc": "Named runner flag sets for godot/tools/*.sh (--preset NAME; default below). Copy to <godot project>/presets.json. needs_renderer: run dumps windowed (e.g. the skin-baked strap).",
+ "default": "review",
+ "presets": {
+  "bare": {"args": "", "note": "config defaults only"},
+  "review": {"args": "--walk mocap --fret hold", "note": "example: options from the character config"},
+  "full": {"args": "--walk mocap --fret hold --strap surface", "needs_renderer": true, "note": "surface strap needs a renderer"}
+ }
+}

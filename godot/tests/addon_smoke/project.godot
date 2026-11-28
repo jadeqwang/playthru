@@ -1,0 +1,11 @@
+; Addon smoke test project. addons/playthru is a symlink to ../../../addons/playthru (the addon in this repo), so the test
+; always runs the working copy. Run: godot/tests/addon_smoke/run.sh
+config_version=5
+
+[application]
+config/name="playthru_addon_smoke"
+run/main_scene="res://main.tscn"
+
+[physics]
+common/physics_ticks_per_second=120
+3d/physics_engine="Jolt Physics"

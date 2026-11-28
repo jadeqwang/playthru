@@ -1,0 +1,9 @@
+{
+ "format": "playthru-beats-v1",
+ "_doc": "beat grid of the song in song seconds. bpm + first_beat_s is enough for a steady song; 'beats' (explicit times) wins when present (tempo changes, rubato). bars: beats per bar; sections: named ranges used by shots / cues.",
+ "bpm": 120.0,
+ "first_beat_s": 0.5,
+ "beats_per_bar": 4,
+ "beats": [],
+ "sections": [{"name": "intro", "t0": 0.0, "t1": 8.5}, {"name": "verse1", "t0": 8.5, "t1": 24.5}]
+}

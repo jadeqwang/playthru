@@ -1,0 +1,17 @@
+{
+ "format": "playthru-instrument-v1",
+ "_doc": "Generic dreadnought-style acoustic guitar (real-world dimensions, ~1000 mm long). Same frame as the solid body example.",
+ "id": "guitar_acoustic",
+ "kind": "guitar",
+ "model": "props/guitar_acoustic.glb",
+ "shape": {"body": {"cx": 0.0, "a": 0.25, "b": 0.195, "z0": -0.05, "z1": 0.05}, "neck": {"x0": 0.24, "x1": 0.713, "zc": 0.042, "r": 0.024},
+  "strum_zone": {"x0": -0.04, "x1": 0.16, "y": 0.04}, "strings_z": 0.062, "nut_x": 0.62},
+ "grips": {"LeftHand": ["grip_neck"], "RightHand": ["strum", "grip_body"]},
+ "chords": [{"dx": 0.0, "curl": [[38, 62, 30], [48, 66, 32], [44, 64, 30], [40, 58, 28]], "thumb": [12, 8]}],
+ "strap": {"mode": "ribbon"},
+ "legacy_layer": "",
+ "natural": {"_doc": "used only with legacy_layer = natural (legacy/natural_guitar_layer.gd)",
+  "beat_period_s": 0.5, "beat_offset_s": 0.25,
+  "params": {"flex": 14.0, "abd": 33.0, "elbowA": 95.0, "gap": 0.03, "wflex": -6.0, "amp": 0.085, "wshare": 1.0, "hingeMix": 0.5, "clav": 3.0,
+   "up": 24.0, "fw": 26.0, "tiltMax": 14.0, "seed": 7}}
+}

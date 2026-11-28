@@ -1,0 +1,8 @@
+{
+ "format": "playthru-look-v1",
+ "_doc": "which look preset each shot uses (godot/addons/playthru/look/presets/*.json, or a project preset file), plus per-project overrides of preset values.",
+ "default": "voxel_v1",
+ "presets": {"voxel_v1": "res://addons/playthru/look/presets/voxel_v1.json"},
+ "overrides": {},
+ "todo_2d": "2D / pixel looks are a future pluggable look (not in Phase 1): a 2D part can stay a plate rendered elsewhere and be composited."
+}
