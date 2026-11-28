@@ -2,11 +2,12 @@
 // with uv transform, linear or nearest; vertex colours; MultiMesh instance colour; triplanar detail texture whose alpha drives a
 // bump + roughness variation) + an optional character fill / rim (define CAST). Triplanar and noise positions use PRESET UNITS
 // (world * unit_scale) so values carry over from the reference unchanged.
-// Variants via defines before the include: UNLIT (MeshBasic-like, unshaded), TRANSP (with UNLIT: alpha), CAST (fill + rim).
+// Variants via defines before the include: UNLIT (MeshBasic-like, unshaded), TRANSP (with UNLIT: alpha), SCISSOR (with UNLIT: alpha-tested cutout, opaque pass), CAST (fill + rim).
 // The ready-made variants are voxel_world.gdshader, voxel_world_unlit.gdshader and voxel_cast.gdshader.
 uniform float unit_scale = 1.0;
 uniform vec3 u_color = vec3(1.0);       // linear albedo
 uniform float u_opacity = 1.0;
+uniform float u_alpha_cut = 0.5;   // SCISSOR variant: alpha below this is discarded
 uniform float u_rough = 0.9;
 uniform float u_metal = 0.0;
 uniform vec3 u_emissive = vec3(0.0);     // linear, already times intensity
@@ -58,6 +59,9 @@ void fragment(){
   ALBEDO = dc;
 #ifdef TRANSP
   ALPHA = alpha;
+#endif
+#ifdef SCISSOR
+  ALPHA = alpha; ALPHA_SCISSOR_THRESHOLD = u_alpha_cut;   // alpha-tested: stays in the opaque pass
 #endif
 #else
   ALBEDO = dc;

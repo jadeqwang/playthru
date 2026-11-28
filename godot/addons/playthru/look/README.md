@@ -57,7 +57,7 @@ Types are global through `class_name` (`PlaythruLook`, `PlaythruLookPreset`) onc
 any install folder (shaders are found next to the script; shader `#include`s are relative).
 
 ### Materials (optional, generic)
-- `shaders/voxel_world.gdshader` (lit), `voxel_world_unlit.gdshader`, `voxel_cast.gdshader` (+ self-lit fill and warm rim for
+- `shaders/voxel_world.gdshader` (lit), `voxel_world_unlit.gdshader`, `voxel_world_unlit_cutout.gdshader`, `voxel_cast.gdshader` (+ self-lit fill and warm rim for
   characters), all from `voxel_world.gdshaderinc`: MeshStandard-style colour x map (uv transform, linear or nearest), vertex
   colour, MultiMesh instance colour (`INSTANCE_CUSTOM.rgb`), triplanar detail texture (alpha -> bump + roughness variation).
   Set `unit_scale` on the material to the preset's for reference-unit triplanar scales. Reference cast values: `u_rough` 0.75,
@@ -123,7 +123,9 @@ Expect `[smoke] OK` and no `ERROR` / `SCRIPT ERROR` / `Parse Error` / shader err
   `post3d.ao=0`). It averages down with motion-blur sub-frames; the original match also listed "AO noise" as a residual. Phase 2.
 - Mask duplicates use a static unshaded shader: meshes whose own shader moves vertices (wind, shatter) mask at the rest pose;
   CSG and particles are not masked. Run `refresh_mask()` after adding content at runtime.
-- Content transparent objects drawn after the post quad are not post-processed (it sorts as the closest transparent).
+- Transparency: the post quad (render_priority -128) draws first among transparents, so blended content (glows, fades) composites
+  over it, unpost-processed. Alpha-tested content must use `voxel_world_unlit_cutout.gdshader` (opaque pass + alpha scissor);
+  as a blended material the post quad would paint it out (found in the turn-join test, 2026-11).
 - `voxel_world_unlit.gdshader` was not GPU-compiled by the smoke test (no unlit mesh in it).
 - TODO: 2D / pixel looks are a future pluggable look (a preset + its own passes); nothing 2D is built here.
 

@@ -365,6 +365,9 @@ func _build_viewports() -> void:
 		pass_materials[nm] = m
 	post_mat = ShaderMaterial.new()
 	post_mat.shader = load(_shader_path(preset.post3d_shader, "post3d"))
+	# The post quad reads the screen texture (opaque pass only). Draw it FIRST among transparents so blended content
+	# (glows, fades) composites over it instead of being painted out. Alpha-tested content: use voxel_world_unlit_cutout.
+	post_mat.render_priority = -128
 	_sky_targets.append(post_mat)
 
 

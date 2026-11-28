@@ -38,6 +38,20 @@ func _enter_tree() -> void:
 	var sm := ShaderMaterial.new(); sm.shader = load("res://addons/playthru/look/shaders/sea.gdshader"); sea.material_override = sm
 	look.add_child(sea)
 	sea.set_meta("sea", true)
+	# transparency regression (turn-join bug, 2026-11): an alpha-tested cutout (yellow stripes) and a blended glow (cyan) must
+	# both survive the post quad. Before the fix the post quad painted transparent content out.
+	var img := Image.create(16, 16, false, Image.FORMAT_RGBA8)
+	for y in 16:
+		for x in 16: img.set_pixel(x, y, Color(1, 1, 1, 1.0 if (x / 4) % 2 == 0 else 0.0))
+	var cut := MeshInstance3D.new(); var cq := QuadMesh.new(); cq.size = Vector2(3, 1.5); cut.mesh = cq; cut.position = Vector3(-2.0, 1.2, 2.5)
+	var cmat := ShaderMaterial.new(); cmat.shader = load("res://addons/playthru/look/shaders/voxel_world_unlit_cutout.gdshader")
+	cmat.set_shader_parameter("u_color", Vector3(1.0, 0.85, 0.1)); cmat.set_shader_parameter("u_use_map", true)
+	cmat.set_shader_parameter("u_map", ImageTexture.create_from_image(img)); cut.material_override = cmat
+	look.add_child(cut)
+	var glow := MeshInstance3D.new(); var gq := QuadMesh.new(); gq.size = Vector2(1.5, 1.5); glow.mesh = gq; glow.position = Vector3(2.5, 1.5, 2.5)
+	var gmat := StandardMaterial3D.new(); gmat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	gmat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA; gmat.albedo_color = Color(0.1, 0.9, 1.0, 0.6); glow.material_override = gmat
+	look.add_child(glow)
 
 func _ready() -> void:
 	var a := OS.get_cmdline_user_args()
