@@ -69,9 +69,15 @@ def link_media(page, S):
             vid = hashlib.sha1(f"{S['version']}/{g['id']}/{v['id']}".encode()).hexdigest()[:6] if S.get('blind') else v['id']   # blind: neutral names
             name = f"{g['id']}_{vid}_{S['version']}{ext}"; dst = os.path.join(md, name); keep.add(name)
             if not os.path.exists(dst):
-                if not os.path.exists(v['src']): print(f"MISSING {v['src']}", file=sys.stderr); continue
-                try: os.link(v['src'], dst)
-                except OSError: shutil.copyfile(v['src'], dst)
+                if not os.path.exists(v['src']):
+                    # source gone (scratch cleaned up): carry the page's existing copy forward instead of losing it
+                    old = sorted(f for f in os.listdir(md) if f.startswith(f"{g['id']}_{vid}_") and f.endswith(ext))
+                    if not old: print(f"MISSING {v['src']}", file=sys.stderr); continue
+                    print(f"source missing, keeping page copy media/{old[-1]} for {v['src']}", file=sys.stderr)
+                    os.link(os.path.join(md, old[-1]), dst)
+                else:
+                    try: os.link(v['src'], dst)
+                    except OSError: shutil.copyfile(v['src'], dst)
             v['file'] = 'media/' + name
     for s in S.get('sections', []):
         for i, im in enumerate(s.get('imgs', [])):
