@@ -44,6 +44,13 @@ var hips_track_path := NodePath("")
 var leg_ik := {}                # side -> {ik, target, pole, lock, locked}
 var feet_on := true
 var lock_height := 0.03
+# feet_ik.blend (default off = the original hard lock): the lock engages and releases without a step, locks at the clip's own
+# planted ankle height, and never asks the leg for more reach than it has (soft reach). Fixes, seen in production: a
+# 40 cm toe snap at a heel-lift release, 3 cm engage drops, knee snaps out of a straight leg.
+var feet_blend := false
+var fb := {"engage_s": 0.08, "release_s": Vector2(0.12, 0.35), "release_speed_mps": 1.2, "lift_m": 0.01,
+	"soft_reach": Vector2(0.95, 0.995), "pole_bias_m": 0.03, "drift_m": Vector2(0.06, 0.12)}
+var planted_ankle_y := 0.09     # lock height with feet_ik.blend (median of the contact windows' lowest ankle), else rest_ankle_y
 var springs: SpringBoneSimulator3D = null
 var offset := Vector3.ZERO      # formation offset (world m), full until offset_ease.x, eased out by offset_ease.y
 var offset_ease := Vector2(1e9, 1e9)
@@ -109,6 +116,13 @@ func setup(config: Dictionary, base_dir: String, cli_args: Dictionary = {}, inje
 	_ankle_ref()
 	var fik: Dictionary = cfg.get("feet_ik", {})
 	feet_on = bool(fik.get("enabled", true)); lock_height = float(fik.get("lock_height_m", 0.03))
+	feet_blend = bool(fik.get("blend", false))
+	if feet_blend:
+		fb["engage_s"] = float(fik.get("engage_s", fb["engage_s"])); fb["release_s"] = _Json.vec2(fik.get("release_s", [0.12, 0.35]))
+		fb["release_speed_mps"] = float(fik.get("release_speed_mps", fb["release_speed_mps"])); fb["lift_m"] = float(fik.get("lift_m", fb["lift_m"]))
+		fb["soft_reach"] = _Json.vec2(fik.get("soft_reach", [0.95, 0.995])); fb["pole_bias_m"] = float(fik.get("pole_bias_m", fb["pole_bias_m"]))
+		fb["drift_m"] = _Json.vec2(fik.get("drift_m", [0.06, 0.12]))
+		_planted_ref()
 	if feet_on: _setup_leg_ik()
 	_setup_springs()
 	var off: Dictionary = cfg.get("offset", {})
@@ -255,6 +269,24 @@ func _ankle_ref() -> void:
 		eval_anim(song_t0 + song.length * k / 199.0)
 		for s in ["Left", "Right"]: miny = min(miny, skel.get_bone_global_pose(bidx[s + "Foot"]).origin.y)
 	rest_ankle_y = miny
+	planted_ankle_y = miny
+
+# feet_ik.blend: planted ankle height = median over the contact windows of each window's lowest ankle (the clip-wide minimum can
+# be a crouch / landing frame, which sinks the soles and over-stretches the legs)
+func _planted_ref() -> void:
+	if not (bidx.has("LeftFoot") and bidx.has("RightFoot")): return
+	var C = cfg.get("contacts", tm.get("contacts", {}))
+	var lows = []
+	for s in ["Left", "Right"]:
+		for c in C.get("left" if s == "Left" else "right", []):
+			var c0 = max(float(c[0]), tA + fade_s); var c1 = min(float(c[1]), song_t0 + song.length)
+			if c1 - c0 < 0.05: continue
+			var lo = 1e9
+			for k in 13:
+				eval_anim(lerp(c0, c1, k / 12.0)); lo = min(lo, skel.get_bone_global_pose(bidx[s + "Foot"]).origin.y)
+			lows.append(lo)
+	if lows.size() > 0:
+		lows.sort(); planted_ankle_y = max(rest_ankle_y, lows[lows.size() / 2])
 
 # ---------------------------------------------------------------- IK + springs (built-ins)
 func marker(n: String) -> Node3D:
@@ -269,7 +301,8 @@ func _setup_leg_ik() -> void:
 		ik.set_root_bone_name(0, s + "UpLeg"); ik.set_middle_bone_name(0, s + "Leg"); ik.set_end_bone_name(0, s + "Foot")
 		var tg = marker("foot_target_" + s); var pl = marker("knee_pole_" + s)
 		ik.set_target_node(0, ik.get_path_to(tg)); ik.set_pole_node(0, ik.get_path_to(pl))
-		leg_ik[s] = {"ik": ik, "target": tg, "pole": pl, "lock": Vector3.ZERO, "locked": false}
+		leg_ik[s] = {"ik": ik, "target": tg, "pole": pl, "lock": Vector3.ZERO, "locked": false,
+			"out": Vector3.ZERO, "has_out": false, "t_eng": -1e9, "eng_y": 0.0, "rel_off": Vector3.ZERO, "t_rel": -1e9, "rel_s": 0.2}
 
 func _setup_springs() -> void:
 	var sc: Dictionary = cfg.get("springs", {})
@@ -389,7 +422,12 @@ func _feet(t: float) -> void:
 		var tgt = ank
 		tgt.y = max(tgt.y, ground + rest_ankle_y)
 		var planted = t >= tA and in_contact(s, t) and (ank.y - ground - rest_ankle_y) < lock_height
-		if planted:
+		if feet_blend:
+			tgt.y = max(ank.y, ground + planted_ankle_y)
+			planted = t >= tA and in_contact(s, t) and (ank.y - ground) < max(rest_ankle_y + lock_height, planted_ankle_y + float(fb["lift_m"]))
+			tgt = _soft_reach(hip, kn, ank, _foot_blend(s, L, t, tgt, planted))
+			L["out"] = tgt
+		elif planted:
 			if not L["locked"]:
 				L["locked"] = true; L["lock"] = Vector3(tgt.x, ground + rest_ankle_y, tgt.z)
 			tgt = L["lock"]
@@ -399,8 +437,62 @@ func _feet(t: float) -> void:
 		# pole: push the animated knee away from the hip-ankle line (keeps the clip's own knee direction)
 		var u = (ank - hip).normalized()
 		var out = kn - (hip + u * (kn - hip).dot(u))
+		if feet_blend and bidx.has(hips_bone):
+			# a near-straight clip knee gives a tiny, noisy offset: bias it toward the pelvis forward, fading as the knee bends
+			var fwd: Vector3 = (gx * skel.get_bone_global_pose(bidx[hips_bone])).basis.orthonormalized().z; fwd -= u * fwd.dot(u)
+			if fwd.length() > 1e-4: out += fwd.normalized() * float(fb["pole_bias_m"])
 		if out.length() < 0.01: out = model.global_transform.basis.z * 0.05
 		L["pole"].global_position = kn + out.normalized() * 0.5
+
+func next_contact(side: String, t: float) -> float:
+	var C = cfg.get("contacts", tm.get("contacts", {}))
+	var nx = 1e9
+	for c in C.get("left" if side == "Left" else "right", []):
+		if float(c[0]) > t: nx = min(nx, float(c[0]))
+	return nx
+
+# feet_ik.blend: foot target = clip ankle target + a lock offset that never steps (while planted, soft-capped horizontally at drift_m). Engage: lock xz = last frame's target (a re-lock
+# during a release blend stays continuous), height eases to the planted height over engage_s. Release: offset (last target - clip
+# target) eases out (smoothstep) at about release_speed_mps, within [release_s.x, min(release_s.y, time to this foot's next contact)].
+func _foot_blend(s: String, L: Dictionary, t: float, clip_tgt: Vector3, planted: bool) -> Vector3:
+	var o: Vector3
+	var prev: Vector3 = L["out"] if L["has_out"] else clip_tgt
+	if planted:
+		if not L["locked"]:
+			L["locked"] = true; L["t_eng"] = t; L["eng_y"] = prev.y
+			L["lock"] = Vector3(prev.x, ground + planted_ankle_y, prev.z)
+		o = L["lock"]
+		o.y = lerp(float(L["eng_y"]), o.y, smooth01((t - float(L["t_eng"])) / float(fb["engage_s"])))
+		var dm: Vector2 = fb["drift_m"]
+		if dm.y > 0.0:
+			# the lock tracks the clip when the clip carries the foot away (horizontal lock - clip offset soft-capped)
+			var e = Vector2(o.x - clip_tgt.x, o.z - clip_tgt.z); var el = e.length()
+			if el > dm.x:
+				var e2 = e / el * (dm.x + (dm.y - dm.x) * tanh((el - dm.x) / (dm.y - dm.x)))
+				o.x = clip_tgt.x + e2.x; o.z = clip_tgt.z + e2.y
+	else:
+		if L["locked"]:
+			L["locked"] = false; L["t_rel"] = t; L["rel_off"] = prev - clip_tgt
+			var rs: Vector2 = fb["release_s"]
+			var cap = max(rs.x, min(rs.y, next_contact(s, t) - t - 0.02))
+			L["rel_s"] = clamp(float(L["rel_off"].length()) / float(fb["release_speed_mps"]), rs.x, cap)
+		o = clip_tgt + L["rel_off"] * (1.0 - smooth01((t - float(L["t_rel"])) / float(L["rel_s"])))
+		o.y = max(o.y, ground + planted_ankle_y)
+	L["out"] = o; L["has_out"] = true
+	return o
+
+# feet_ik.blend soft reach: distances up to max(soft_reach.x x leg length, the clip's own hip-ankle distance) pass unchanged;
+# beyond, they approach soft_reach.y x leg length smoothly (tanh): the foot trails slightly instead of the leg locking straight
+# (leaving a straight leg snaps the knee).
+func _soft_reach(hip: Vector3, kn: Vector3, ank: Vector3, tgt: Vector3) -> Vector3:
+	var sr: Vector2 = fb["soft_reach"]
+	var lmax = hip.distance_to(kn) + kn.distance_to(ank)
+	var hard = sr.y * lmax
+	var d0 = min(max(sr.x * lmax, hip.distance_to(ank)), hard - 0.002)
+	var v = tgt - hip; var d = v.length()
+	if d <= d0 or d < 1e-6: return tgt
+	var w = hard - d0
+	return hip + v / d * (d0 + w * tanh((d - d0) / w))
 
 # ---------------------------------------------------------------- data access for instruments / layers
 func beats() -> Array:

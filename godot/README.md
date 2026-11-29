@@ -84,7 +84,7 @@ chord, a surface strap) are switched without code. Presets name flag sets.
 | `active_range` | [from, to] song seconds used for solves / fits (default present_from .. clip end) |
 | `placement` | `{"mode": "fit_path", "path": [[t, x, z]...] or "path_file" + "path_key", "fit_from", "fit_to"}` / `{"mode": "fixed", "position": [x, z], "yaw_deg"}` / `none` |
 | `offset` | `{"vector": [x, y, z], "ease": [t_full_until, t_zero_at]}` formation offset, eased out |
-| `feet_ik` | `{"enabled": true, "lock_height_m": 0.03}` |
+| `feet_ik` | `{"enabled": true, "lock_height_m": 0.03, "blend": false}`; `blend: true` = no-step foot lock: engage eases the height (`engage_s` 0.08), release eases the lock offset out (`release_speed_mps` 1.2 within `release_s` [0.12, 0.35] and the time to the next contact), lock at the clip's planted ankle height (median contact-window low; released `lift_m` 0.01 above it), soft leg reach (`soft_reach` [0.95, 0.995] of leg length), knee pole biased to the pelvis forward (`pole_bias_m` 0.03), planted lock follows a clip that carries the foot away (`drift_m` [0.06, 0.12]: offset passes to 6 cm, soft-capped at 12) |
 | `contacts` | inline contact windows (else from the timemap) |
 | `springs` | `{"enabled", "prefix": "Spring_", "stiffness": 1.2, "drag": 0.4, "gravity": 0.3, "radius": 0.02, "end_length": 0.08, "overrides": [{"contains": "Hem", "stiffness": 2.0}]}` |
 | `flights` | `[{"takeoff": t, "landing": t}]` ballistic flights (planned hang time -> takeoff velocity; landing from physics) ; `flight_lane` [x, y, z] where the physics body lives |
