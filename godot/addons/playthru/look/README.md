@@ -62,6 +62,12 @@ any install folder (shaders are found next to the script; shader `#include`s are
   colour, MultiMesh instance colour (`INSTANCE_CUSTOM.rgb`), triplanar detail texture (alpha -> bump + roughness variation).
   Set `unit_scale` on the material to the preset's for reference-unit triplanar scales. Reference cast values: `u_rough` 0.75,
   `cast_fill` 0.42, `cast_rim` 0.55, `cast_rim_color` (1, 0.72, 0.42).
+- `shaders/post3d_diorama.gdshader`: a drop-in `post3d_shader` (same uniform names as post3d) for a "diorama" look: tilt-shift DOF
+  (64 taps; `dof_tilt` / `dof_tilt_y` screen band, `dof_protect_l` keeps HDR emissives sharp) and a grade + volume stage
+  (`grade_on`): `warm` re-tint of low-saturation surfaces, a two-colour grade (`pair_a` / `pair_b` linear, `pair_amt`, accents above
+  `pair_protect_sat` and emissives above `pair_protect_l` kept; bind the look's mask texture to `pair_mask`, b = leave as painted),
+  `split` key / fill tone, a 40-step height fog (`fog_*`, ambient from the sky + forward-scattered sun; optional shaft shadow
+  texture + matrix) and anamorphic `streak`s. All new values default to off. Not covered by the smoke test yet.
 - `shaders/sea.gdshader`: procedural open sea (waves + ripples, fresnel to the sky, sun glint). Call `look.apply_sky(mat)`.
 - `shaders/sky.gdshader`: the procedural sunset sky used by the built Environment (sky_common.gdshaderinc: gradient
   horizon / mid / zenith split toward the sun side, sun glow + disc, fbm clouds); radiance pass = sky x `env_intensity` + a
