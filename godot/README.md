@@ -107,7 +107,7 @@ for now), `chords` [{dx (m along the neck from grip_neck), curl [[I], [M], [R], 
 `chord_change_every_beats` (2), `chord_slide_s` (0.1), `strum_amplitude_m` (0.03), `pick_curl`, `pick_thumb`, `sway` {hz 3,
 max_m 0.02}, `solve_range` [t0, t1], `solve_poses` (14), `default_clearance_m`, `strap` {mode ribbon|surface|none, width_m,
 color, qa_gaps, surface {PlaythruStrapSurface vars}}, `free_hands` [{hand, window [a, b], blend_s}], `fret_hold` {pose, apply},
-`legacy_layer` ("natural" -> legacy layer) + `natural` {...}, `options`.
+`carry` [{mode "slung", window [a, b], blend_s, x_dir, z_dir (torso frame: x left, y up, z fwd), pos [x, y], clearance_m}] (carried, not played: hands = the clip, instrument pushed clear of the skinned torso), `legacy_layer` ("natural" -> legacy layer) + `natural` {...}, `options`.
 
 ### fret-hold pose
 Solved offline on the skinned hand (instrument frame): `side`, `hand` {q [x, y, z, w], p [x, y, z]}, `elbow_pole`, `bones`

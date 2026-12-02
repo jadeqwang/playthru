@@ -24,6 +24,7 @@ uniform float ao_radius = 7.0;        // preset units
 uniform float ao_distance_exp = 1.6;
 uniform float ao_thickness = 4.0;     // preset units
 uniform float ao_scale = 1.25;        // pow(ao, scale)
+uniform bool ao_mask_skip = false;    // true: pair_mask g in (0.3, 0.9) marks surfaces left out of the AO (no AO on them, not occluders either; e.g. dense grass)
 uniform float ao_falloff = 1.0;
 uniform float noise_seed = 0.0;       // PlaythruLook varies it per sub-frame so motion-blur sub-frames average the AO noise
 // atmosphere
@@ -105,6 +106,7 @@ float gtao(vec2 uv, float depth, mat4 ip, mat4 pm, vec2 res, vec2 fc){
       for (int s = 0; s < 2; s++) {
         vec3 sp = viewPos + (s == 0 ? off : -off);
         vec4 cp = pm * vec4(sp, 1.0); vec2 suv = cp.xy / cp.w * 0.5 + 0.5;
+        if (ao_mask_skip) { float smg = texture(pair_mask, suv).g; if (smg > 0.3 && smg < 0.9) continue; }
         float sdp = texture(depth_tex, suv).x; vec3 svp = vpos(suv, sdp, ip); vec3 dlt = svp - viewPos;
         if (abs(dlt.z) < thickness) { float ch = dot(viewDir, normalize(dlt));
           if (s == 0) cosH.x += max(0.0, (ch - cosH.x) * mix(1.0, 2.0 / float(j + 2), ao_falloff));
@@ -163,7 +165,8 @@ void fragment(){
       acc += sane(texture(screen_tex, suv).rgb) * w; wsum += w; }
     c = acc / wsum;
   }
-  if (!sky && ao > 0.0) c *= mix(1.0, 0.5 * (gtao(uv, d0, ip, PROJECTION_MATRIX, res, FRAGCOORD.xy) + gtao(uv, d0, ip, PROJECTION_MATRIX, res, FRAGCOORD.xy + vec2(37.0, 17.0))), ao);
+  float amg = texture(pair_mask, uv).g; bool ao_skip = ao_mask_skip && amg > 0.3 && amg < 0.9;
+  if (!sky && !ao_skip && ao > 0.0) c *= mix(1.0, 0.5 * (gtao(uv, d0, ip, PROJECTION_MATRIX, res, FRAGCOORD.xy) + gtao(uv, d0, ip, PROJECTION_MATRIX, res, FRAGCOORD.xy + vec2(37.0, 17.0))), ao);
   vec3 camp = CAMERA_POSITION_WORLD * unit_scale;
   vec3 wp; float dist; vec3 rd;
   if (sky) { rd = normalize((INV_VIEW_MATRIX * vec4(vpos(uv, 0.5, ip), 0.0)).xyz); dist = 1e7; wp = camp + rd * 1e5; }

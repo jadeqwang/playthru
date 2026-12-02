@@ -60,6 +60,7 @@ var strap_rows := 0              # last strap ribbon for QA: rows across, world 
 var strap_pos := PackedVector3Array()
 var strap_gap := PackedFloat32Array()
 var free_hands := []             # [{hand, window [a, b], blend_s}]
+var carry := []                  # [{mode "slung", window [a, b], blend_s, x_dir, z_dir, pos [x, y], clearance_m}]: carried, not played
 var hand_overrides := []         # objects with: hand (String), weight(t) -> float, target(t, T: Transform3D) -> {palm, pole, d, n, curl}
 var layer = null                 # optional object with pose(t) that replaces guitar_and_hands (legacy natural layer)
 var fretting := "Left"
@@ -89,7 +90,12 @@ func setup(character, config: Dictionary, base_dir: String, cli_args: Dictionary
 	for fh in cfg.get("free_hands", []):
 		free_hands.append({"hand": String(fh.get("hand", "Right")).trim_suffix("Hand"), "window": [float(C._ref(fh["window"][0])), float(C._ref(fh["window"][1]))],
 			"blend_s": float(fh.get("blend_s", 0.1))})
+	for cw in cfg.get("carry", []):
+		carry.append({"mode": String(cw.get("mode", "slung")), "window": [float(C._ref(cw["window"][0])), float(C._ref(cw["window"][1]))],
+			"blend_s": float(cw.get("blend_s", 0.3)), "x_dir": _Json.vec3(cw.get("x_dir", [0.55, 0.83, 0.0])), "z_dir": _Json.vec3(cw.get("z_dir", [0.0, 0.0, -1.0])),
+			"pos": _Json.vec2(cw.get("pos", [-0.06, 0.14])), "clearance_m": float(cw.get("clearance_m", 0.03))})
 	_solve_place()
+	if not carry.is_empty(): _solve_carry()
 	var sc: Dictionary = cfg.get("strap", {})
 	strap_mode = String(sc.get("mode", "ribbon"))
 	if strap_mode != "none":
@@ -386,14 +392,66 @@ func _blend_clip(s: String, w: float) -> void:
 	for b in _clip_rot[s].keys(): skel.set_bone_pose_rotation(b, skel.get_bone_pose_rotation(b).slerp(_clip_rot[s][b], w))
 
 func pose(t: float) -> void:
-	var wf = free_weight(fretting, t); var ws = free_weight(strumming, t)
+	var cw = carry_weight(t)
+	var wf = max(free_weight(fretting, t), cw); var ws = max(free_weight(strumming, t), cw)
 	if wf > 0.0: _save_clip(fretting)
 	if ws > 0.0: _save_clip(strumming)
-	if layer != null: layer.pose(t)
-	else: guitar_and_hands(t)
-	if fret != null: fret.pose(t)
+	if cw < 1.0:
+		if layer != null: layer.pose(t)
+		else: guitar_and_hands(t)
+		if fret != null: fret.pose(t)
+	if cw > 0.0: _carry_place(t, cw)
 	_blend_clip(fretting, wf); _blend_clip(strumming, ws)
 	C_last_t = t
+
+# ---------------------------------------------------------------- carry (not played): e.g. slung on the back, hands free (the clip's)
+# Window weight eases in / out over blend_s; while easing, the instrument moves from where the playing pose put it to the carry pose and
+# both hands blend back to the clip. Slung frame (torso frame: x left, y up, z forward): instrument +X (headstock) along x_dir, its top
+# (+Z) along z_dir (default facing away from the back), body centre at pos [x, y], its back face clearance_m behind the torso's back.
+func carry_weight(t: float) -> float:
+	var w = 0.0
+	for cw in carry:
+		var a: float = cw["window"][0]; var b: float = cw["window"][1]; var bl: float = max(cw["blend_s"], 1e-4)
+		w = max(w, C.smooth01((t - a) / bl) * (1.0 - C.smooth01((t - (b - bl)) / bl)))
+	return w
+
+func _carry_local(cw: Dictionary) -> Transform3D:
+	var X: Vector3 = (cw["x_dir"] as Vector3).normalized(); var Z: Vector3 = cw["z_dir"]; Z = (Z - X * Z.dot(X)).normalized()
+	var p: Vector2 = cw["pos"]
+	return Transform3D(Basis(X, Z.cross(X).normalized(), Z), Vector3(p.x, p.y, float(torso_dims.get("back", -0.1)))) \
+		* Transform3D(Basis(), Vector3(-float(GS["body"]["cx"]), 0, 0))
+
+# push each carry pose away from the body (along the instrument's own top normal) until the skinned torso points inside the body
+# outline are clearance_m behind its back face, over the solve poses (like _solve_place for the playing pose)
+func _solve_carry() -> void:
+	var B: Dictionary = GS["body"]
+	var S = torso_samples()
+	var R = solve_range(); var n_poses = int(cfg.get("solve_poses", 14))
+	for cw in carry:
+		var L0 = _carry_local(cw); var Li = L0.affine_inverse(); var need = -1e9
+		for k in n_poses:
+			C.eval_anim(R.x + (R.y - R.x) * k / max(n_poses - 1, 1))
+			var Ti = C.torso_frame().affine_inverse()
+			for pt in _Skin.skin(skel, S):
+				var l = Li * (Ti * pt)
+				var ex = (l.x - float(B["cx"])) / float(B["a"]); var ey = l.y / float(B["b"])
+				if ex * ex + ey * ey > 1.0: continue
+				need = max(need, l.z - float(B["z0"]) + float(cw["clearance_m"]))
+		cw["local"] = L0 * Transform3D(Basis(), Vector3(0, 0, need if need > -1e8 else 0.0))
+		print("[playthru instrument %s/%s] carry %s: pushed %.3f m off the body" % [C.id, name, cw["mode"], need])
+
+func carry_transform(T: Transform3D) -> Transform3D:
+	var cw: Dictionary = carry[0]
+	for c in carry:
+		if C.cur_t >= float(c["window"][0]) - float(c["blend_s"]): cw = c
+	return skel.global_transform * (T * (cw["local"] as Transform3D))
+
+func _carry_place(t: float, w: float) -> void:
+	var T = C.torso_frame()
+	var want = carry_transform(T)
+	if w >= 1.0 or prop.global_transform == Transform3D(): prop.global_transform = want
+	else: prop.global_transform = prop.global_transform.interpolate_with(want, w)
+	if strap_mi != null: strap_mi.visible = w < 0.5
 
 var C_last_t := -1.0
 func place(t: float, T: Transform3D) -> Transform3D:

@@ -36,6 +36,11 @@ def parse():
     ap.add_argument('--jump', action='store_true', help='ballistic re-plan of airborne runs (also on when the timemap says jump_plan: true)')
     ap.add_argument('--nojump', action='store_true', help='never re-plan jumps, even if the timemap asks')
     ap.add_argument('--reach', type=float, default=0.995, help='max leg reach as a fraction of full length before the hips drop')
+    ap.add_argument('--place', default='clip', choices=['clip', 'world'],
+                    help='clip: frame-0 hips at x=z=0, travel scaled by s (default). world: the take is already in the target world (metres): '
+                         'x/z kept as they are (no scaling, no yaw: use with --align none), heights scaled by s about --world_ground')
+    ap.add_argument('--world_ground', type=float, default=None, help='--place world: world height of the take\'s ground (sole level); '
+                    'default = the take\'s ankle level a_s minus the character\'s ankle height')
     argv = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else sys.argv[1:]
     return ap.parse_args(argv)
 
@@ -221,9 +226,12 @@ def solve(C, P, Q, RS, CT, fps, args, ground, align_yaw, jump_plan=None):
     sc = Lchar / Lsm
     a_c = np.mean([C.pos(S_ + 'Foot')[1] for S_, _ in SIDES]) - ground
     cont_ank = np.concatenate([P[CT[s] > 0.5, SMPL[s + '_Ankle'], 1] for s in 'LR']); a_s = float(np.percentile(cont_ank, 20)) if len(cont_ank) else float(P[:, 7, 1].min())
-    hm_s = 0.5 * (P[:, SMPL['L_Hip']] + P[:, SMPL['R_Hip']]); x0 = hm_s[0, [0, 2]].copy()
+    hm_s = 0.5 * (P[:, SMPL['L_Hip']] + P[:, SMPL['R_Hip']]); x0 = hm_s[0, [0, 2]].copy(); sxz = sc
+    if getattr(args, 'place', 'clip') == 'world':   # take already in the target world: keep x/z, base heights on the world ground
+        x0 = np.zeros(2); sxz = 1.0
+        ground = args.world_ground if args.world_ground is not None else a_s - a_c
     def tmap(X):
-        X = np.array(X, float); Y = X.copy(); Y[..., 0] = sc * (X[..., 0] - x0[0]); Y[..., 2] = sc * (X[..., 2] - x0[1]); Y[..., 1] = ground + a_c + sc * (X[..., 1] - a_s); return Y
+        X = np.array(X, float); Y = X.copy(); Y[..., 0] = sxz * (X[..., 0] - x0[0]); Y[..., 2] = sxz * (X[..., 2] - x0[1]); Y[..., 1] = ground + a_c + sc * (X[..., 1] - a_s); return Y
     hm = tmap(hm_s); jd = np.zeros_like(hm)
     if jump_plan is not None: hn = jump_plan(hm); jd = hn - hm; hm = hn   # airborne feet move with the re-planned hips
     hm0 = 0.5 * (C.pos('LeftUpLeg') + C.pos('RightUpLeg'))
@@ -237,7 +245,7 @@ def solve(C, P, Q, RS, CT, fps, args, ground, align_yaw, jump_plan=None):
     p = fk(ph, Rw)
     W = {s: smooth_flag(CT[s], fps) for s in 'LR'}
     if args.noflat: W = {s: np.zeros(F) for s in 'LR'}
-    info = {'scale': sc, 'a_c': a_c, 'a_s': a_s, 'ground': ground, 'Lchar': Lchar, 'Lsmpl': Lsm, 'align_yaw_deg': math.degrees(align_yaw), 'x0': x0.tolist()}
+    info = {'scale': sc, 'place': getattr(args, 'place', 'clip'), 'a_c': a_c, 'a_s': a_s, 'ground': ground, 'Lchar': Lchar, 'Lsmpl': Lsm, 'align_yaw_deg': math.degrees(align_yaw), 'x0': x0.tolist()}
     if not args.noik:
         tgt = {}
         for S_, s in SIDES:
@@ -449,6 +457,7 @@ def main():
     else:
         fps = tfps; Ps, Qs, Cs = P, Q, CT; times = np.arange(N) / tfps; extra = {'time_base': 'take', 'song_offset': None}
     Rw, ph, p, W, info, tmap = solve(C, Ps, Qs, RS, Cs, fps, args, ground, align, jp)
+    ground = info['ground']   # --place world: the world ground (QA heights below are measured from it)
     local = to_local(C, Rw, ph)
     mapped = set(mapping().keys()) & set(C.idx.keys())
     os.makedirs(os.path.dirname(os.path.abspath(args.out)), exist_ok=True)
