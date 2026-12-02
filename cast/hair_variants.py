@@ -797,6 +797,7 @@ def bake_joined(sh, G, hc, name):
     sc = bpy.context.scene; eng = sc.render.engine; sc.render.engine = 'CYCLES'; sc.cycles.samples = 1; sc.cycles.device = 'CPU'; sc.render.bake.margin = 8
     bpy.ops.object.bake(type='EMIT')
     if hc.get('brow_tex'): _brow_tex(nt, tx, img, em, tc, fl, mx, hc)
+    if hc.get('hairzone'): _hairzone_tex(nt, tx, img, em, tc, fl, mx, hc)
     sc.render.engine = eng
     for nd in (uvn, stx, gain, vc, fl, mx, em, tc, mp, nz, mr, one, vm): nt.nodes.remove(nd)
     L(tx.outputs['Color'], bsdf.inputs['Base Color']); L(bsdf.outputs[0], out.inputs['Surface'])
@@ -842,6 +843,96 @@ def _brow_tex(nt, tx, img, em, tc, fl, mx, hc):
     px = np.zeros(W * W * 4, np.float32); img.pixels.foreach_get(px); px = px.reshape(W, W, 4)
     px[:, :, :3] = px[:, :, :3] * (1 - a) + (np.array(bt['rgb']) / 255.0)[None, None, :] * a
     img.pixels.foreach_set(px.ravel()); print('BROW texels', int((m > 0.5).sum()), flush=True)
+
+
+def _poly_sd(Y, Z, poly):
+    """signed distance (m, + inside) of points (Y, Z) to a closed polygon [(y, z), ...]"""
+    Pq = np.array(poly, float); A = Pq; B = np.roll(Pq, -1, 0)
+    d = np.full(Y.shape, np.inf); inside = np.zeros(Y.shape, bool)
+    for (ay, az_), (by, bz) in zip(A, B):
+        ey, ez = by - ay, bz - az_; L2 = ey * ey + ez * ez
+        t = np.clip(((Y - ay) * ey + (Z - az_) * ez) / max(L2, 1e-12), 0, 1)
+        d = np.minimum(d, np.hypot(Y - ay - t * ey, Z - az_ - t * ez))
+        c = ((az_ > Z) != (bz > Z)) & (Y < (by - ay) * (Z - az_) / np.where(bz - az_ == 0, 1e-12, bz - az_) + ay)
+        inside ^= c
+    return np.where(inside, d, -d)
+
+
+def hairzone_mask(pos, shf, hc):
+    """(option) per-texel 0..1: shell scalp that is hair on the real head (decide it from reference photos) but the cover paint left skin:
+    temple, short sideburn in front of the ear, above + behind the ear, nape under the graft edge; side-view (y, z) polygon minus the
+    ear polygon, both sides; + an optional FRONT hairline (front_mask). Coordinates in the reference head frame."""
+    z_ = hc['hairzone']; x, y, z = pos[..., 0], pos[..., 1], pos[..., 2]; ax = np.abs(x)
+    yy = y + np.where(x > 0, z_.get('dy_l', 0.0), z_.get('dy_r', 0.0))      # per-side ear offset (asymmetric scan)
+    wob = z_['wobble'] * (0.6 * np.sin(z * 2300 + 1.1) + 0.4 * np.sin(yy * 3100 + 0.3))   # fine irregular hairline, not a ruled edge
+    if z_.get('strand'):    # instead of the fine sine sawtooth: slow wander + pseudo-random hair strokes along the edge
+        wob = z_['wobble'] * (0.6 * np.sin(z * 330 + 1.1) + 0.4 * np.sin(yy * 790 + 0.3))
+        k = np.floor((z - 0.5 * yy + 0.2) / z_['strand'][0]); r = np.modf(np.abs(np.sin(k * 78.233 + 1.7) * 43758.5453))[0]
+        wob = wob - z_['strand'][1] * r ** 2
+    sd = _poly_sd(yy, z, z_['poly']) + wob
+    m = _ss(-z_['soft'], z_['soft'], sd)
+    # sideburn (in front of the ear, yy < sb_y): its bottom fades out over soft_sb (the polygon reaches a little lower)
+    m = m * np.where(yy < z_['sb_y'], _ss(z_['sb_z'] - z_['soft_sb'], z_['sb_z'] + z_['soft_sb'], z + wob), 1.0)
+    ear = _poly_sd(yy, z, z_['ear'])
+    m = m * (1 - _ss(-0.0008, 0.0008, ear))                                # never on the ear
+    side = np.maximum(_ss(z_['ax'][0], z_['ax'][1], ax), _ss(0.045, 0.06, yy))    # sides only (+ the back of the head)
+    m = m * side
+    if z_.get('front'):     # (option) FRONT hairline: forehead + forehead corners above a photo hairline z(|x|)
+        m = np.maximum(m, front_mask(pos, z_['front']))
+    return m * (shf > 0.5)
+
+
+def front_mask(pos, fr):
+    """(option) per-texel 0..1 above the front hairline fr['hl'] = [(|x|, z), ...] (from reference photos; rounded down at the
+    forehead corners into the side hairzone poly). Replaces the ray-cast cover edge there (a soft beige L 60-120 gradient, and skin-painted shell slivers poking out
+    under the fringe). Only on the front of the head (y < fr['y'] ...), never below fr['zmin'] (brows / real forehead)."""
+    x, y, z = pos[..., 0], pos[..., 1], pos[..., 2]; ax = np.abs(x)
+    hl = np.array(fr['hl'], float); zf = np.interp(ax, hl[:, 0], hl[:, 1])
+    # irregular, not ruled: slow wander (~1-2 cm) + fine hair strokes (pseudo-random length per ~0.6 mm strand) reaching down
+    wob = fr['wobble'] * (0.6 * np.sin(x * 330 + 0.4) + 0.4 * np.sin(x * 790 + 2.2))
+    k = np.floor((x + 0.2) / fr['strand'][0]); r = np.modf(np.abs(np.sin(k * 12.9898 + 4.1) * 43758.5453))[0]
+    m = _ss(-fr['soft'], fr['soft'], z - zf + wob + fr['strand'][1] * r ** 2)
+    return m * (1 - _ss(fr['y'][0], fr['y'][1], y)) * (z > fr['zmin'])
+
+
+def _hairzone_tex(nt, tx, img, em, tc, fl, mx, hc):
+    """(option) paint the hair zone (hairzone_mask) on the baked shell texels: measured shell-hair colour + strand streaks"""
+    W = img.size[0]; L = nt.links.new
+    def bake_to(sock):
+        im = bpy.data.images.new('tmp_bake', W, W, alpha=False, float_buffer=True); tx.image = im
+        for l in list(em.inputs['Color'].links): nt.links.remove(l)
+        L(sock, em.inputs['Color']); bpy.ops.object.bake(type='EMIT')
+        a = np.zeros(W * W * 4, np.float32); im.pixels.foreach_get(a); bpy.data.images.remove(im); return a.reshape(W, W, 4)
+    off = nt.nodes.new('ShaderNodeVectorMath'); off.operation = 'ADD'; off.inputs[1].default_value = (1.0, 1.0, 0.0)
+    L(tc.outputs['Object'], off.inputs[0])
+    pos = bake_to(off.outputs['Vector'])[:, :, :3] - np.array([1.0, 1.0, 0.0])
+    shf = bake_to(fl.outputs['Fac'])[:, :, 0]
+    nt.nodes.remove(off); tx.image = img
+    for l in list(em.inputs['Color'].links): nt.links.remove(l)
+    L(mx.outputs[2], em.inputs['Color'])
+    px = np.zeros(W * W * 4, np.float32); img.pixels.foreach_get(px); px = px.reshape(W, W, 4)
+    px[:, :, :3], n = hairzone_paint(px[:, :, :3], pos, shf, hc)
+    img.pixels.foreach_set(px.ravel()); print('HAIRZONE texels', n, flush=True)
+
+
+def hairzone_paint(rgb, pos, shf, hc):
+    """rgb: (H, W, 3) stored sRGB 0..1 texels; returns (painted rgb, #texels > .5). Hair = hc['hairzone']['rgb'] (the shell's own painted
+    short hair / graft median) with fine strands running back-and-down (sideburn flow)"""
+    z_ = hc['hairzone']; m = hairzone_mask(pos, shf, hc)
+    x, y, z = pos[..., 0], pos[..., 1], pos[..., 2]
+    u = z * 0.85 - y * 0.5                                                 # across the strands
+    st = 1 + z_['streak'] * (0.55 * np.sin(u * 2300 + 3 * np.sin(y * 260)) + 0.45 * np.sin(u * 5100 + 1.7 + 2 * np.sin(z * 410))) \
+        * (0.55 + 0.45 * np.sin(y * 310 + z * 170 + 0.8))      # strand contrast varies (no regular corduroy)
+    hair = (np.array(z_['rgb']) / 255.0)[None, None, :] * st[..., None]
+    a = m[..., None]
+    out = rgb * (1 - a) + hair * a
+    if z_.get('graft_fix'):  # the few light/warm graft texels on the fringe lock edges (L > lmax, R > B): graft median
+        gf = z_['graft_fix']; L = rgb.mean(-1) * 255; warm = (rgb[..., 0] - rgb[..., 2]) * 255 > gf['warm']
+        g = (shf < 0.5) & np.isfinite(pos).all(-1) & (pos[..., 2] > 1.3)
+        bad = g & (L > gf['lmax']) & warm & (y < gf['ymax'])
+        med = np.median(rgb[g & (L < gf['lmax'])], 0) if (g & (L < gf['lmax'])).any() else np.array(z_['rgb']) / 255.0
+        out[bad] = med; print('HAIRZONE graft_fix texels', int(bad.sum()), 'median', (med * 255).round(1).tolist(), flush=True)
+    return out, int((m > 0.5).sum())
 
 
 def build_trim(body, arm, G0, var, hc, log):

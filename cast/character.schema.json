@@ -978,6 +978,10 @@
         "type": "object",
         "description": "Per-texel painted brows {rgb,a,zc,t,x0,x1,arch,tilt}."
        },
+       "hairzone": {
+        "type": "object",
+        "description": "Per-texel hair paint on the scalp shell after the bake (where the photos show hair but the cover paint left skin): {rgb, streak, soft, wobble, strand?, ax, dy_l, dy_r, sb_y, sb_z, soft_sb, poly [(y,z)...], ear [(y,z)...], front? {hl [(|x|,z)...], soft, wobble, strand, y, zmin}, graft_fix? {lmax, warm, ymax}}."
+       },
        "earfix": {
         "type": "boolean",
         "description": "Repaint dark scan texels on ear rims / tops."
