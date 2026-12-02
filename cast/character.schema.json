@@ -980,7 +980,7 @@
        },
        "hairzone": {
         "type": "object",
-        "description": "Per-texel hair paint on the scalp shell after the bake (where the photos show hair but the cover paint left skin): {rgb, streak, soft, wobble, strand?, ax, dy_l, dy_r, sb_y, sb_z, soft_sb, poly [(y,z)...], ear [(y,z)...], front? {hl [(|x|,z)...], soft, wobble, strand, y, zmin}, graft_fix? {lmax, warm, ymax}}."
+        "description": "Per-texel hair paint on the scalp shell after the bake (where the photos show hair but the cover paint left skin): {rgb, streak, soft, wobble, strand?, ax, dy_l, dy_r, sb_y, sb_z, soft_sb, poly [(y,z)...], ear [(y,z)...], front? {hl [(|x|,z)...], soft, wobble, strand, y, zmin}, graft_fix? {lmax, warm, ymax}, ledge? {cy, dz, soft, rise, shelf [dz, dr], a_front [a0, a1], a_back [a0, a1], l/r [(az_deg, z_base, r_base)...]: geometric lift-off line of a protruding hair volume (above = hair, flush skin below = skin)}}."
        },
        "earfix": {
         "type": "boolean",

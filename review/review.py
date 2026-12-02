@@ -191,7 +191,7 @@ const ab=ABSwitch.create({{stage:document.getElementById('stage'),version:V}}); 
 for(const g of G){{ let vs=g.vs.slice(); if(BLIND){{ for(let i=vs.length-1;i>0;i--){{const j=Math.floor(Math.random()*(i+1));[vs[i],vs[j]]=[vs[j],vs[i]];}} g.vs=vs; }}
   vs.forEach((vid,k)=>{{ const v=document.createElement('video'); v.controls=true; v.loop=true; v.muted=false; v.setAttribute('src',INFO[g.id+'/'+vid].file);
     el[g.id+'/'+vid]=v; ab.add(v, BLIND? (g.title+' '+String.fromCharCode(88+k>90?65+k:88+k)) : (g.title+' / '+INFO[g.id+'/'+vid].label)); }}); }}
-let gi=0, vi=Math.max(0,G[0].vs.indexOf(G[0].def));
+let gi=G.length-1, vi=Math.max(0,G[gi].vs.indexOf(G[gi].def));  // open on the newest group
 const lab=(g,vid,k)=> BLIND? String.fromCharCode(88+k>90?65+k:88+k) : INFO[g.id+'/'+vid].label;
 function draw(){{ const g=G[gi]; const vb=document.getElementById('vb'); vb.innerHTML='';
   g.vs.forEach((vid,k)=>{{ const b=document.createElement('button'); b.setAttribute('aria-pressed',k===vi); const q=INFO[g.id+'/'+vid].qa;
@@ -201,7 +201,7 @@ function draw(){{ const g=G[gi]; const vb=document.getElementById('vb'); vb.inne
   if(!BLIND) document.getElementById('vnote').textContent=INFO[g.id+'/'+g.vs[vi]].note||''; }}
 function go(o){{ draw(); return ab.show(el[G[gi].id+'/'+G[gi].vs[vi]],o); }}
 document.querySelectorAll('button.g').forEach(b=>b.onclick=()=>{{gi=G.findIndex(g=>g.id===b.dataset.g); vi=Math.max(0,G[gi].vs.indexOf(G[gi].def)); go();}});
-ab.start(el[G[0].id+'/'+G[0].vs[vi]]); draw();
+ab.start(el[G[gi].id+'/'+G[gi].vs[vi]]); draw();
 ab.bindKeys(()=>{{vi=(vi+1)%G[gi].vs.length; go();}});
 document.addEventListener('keydown',ev=>{{ if(ev.repeat||ev.ctrlKey||ev.metaKey||ev.altKey||/INPUT|TEXTAREA|SELECT/.test(ev.target.tagName))return;
   if(/^[1-9]$/.test(ev.key)&&+ev.key<=G[gi].vs.length){{vi=+ev.key-1;go();}}
