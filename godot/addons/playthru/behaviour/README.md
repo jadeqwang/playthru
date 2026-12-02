@@ -12,6 +12,8 @@ frame-by-frame parity diff against another engine's recording (useful when porti
 | `burst.gd` | `PlaythruBurst` | Closed-form particle bursts (seeded, ballistic, shrink + tumble) -> instance matrices / colours. |
 | `beam.gd` | `PlaythruBeam` | Beam / connector strips: polyline drawn to a fraction, one stretched cylinder per segment. |
 | `three_cam.gd` | `PlaythruThreeCam` | three.js camera `lookAt` / `rotateZ` / aim on double Arrays (camera rigs ported from three.js). |
+| `shatter.gd` | `PlaythruShatter` | 2D UI shatter: a plate texture cut into a tile grid over bands, tiles fly off on closed-form ballistic arcs (hash delay, spin, shrink, fade, crack flash). |
+| `shatter_layer.gd` + `shatter_plate.gdshader` | `PlaythruShatterLayer` | SubViewport that draws a `PlaythruShatter` (one MultiMesh of tile quads) -> premultiplied overlay texture to composite after the post chain. |
 
 Typical runner loop (per rendered sub-frame, after characters are posed at t):
 
