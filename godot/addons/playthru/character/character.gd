@@ -12,7 +12,7 @@ extends Node3D
 #   4. TwoBoneIK3D feet: ground clamp + planted lock inside the clip's contact windows, pole from the animated knee.
 #   5. SpringBoneSimulator3D on every `Spring_*` chain.
 #   6. instrument (PlaythruInstrument child: strap, hands, fingers) and any extra layers (objects with pose(t)); config "layers":
-#      [{type: "reach" | "worn_prop", ...}] (reach.gd: hand IK to world / instrument / bone points; worn_prop.gd: a detachable
+#      [{type: "reach" | "worn_prop" | "groove", ...}] (groove.gd: on-beat pelvis dip + head nod, applied before the feet IK) (reach.gd: hand IK to world / instrument / bone points; worn_prop.gd: a detachable
 #      worn prop such as a cap).
 #   7. anchors (config "anchors" {name: {bone, offset} | {instrument_point}}): Node3D children (anchors/<name>) updated last, for
 #      effects that start at a hand / prop (anchor(name)).
@@ -154,6 +154,8 @@ func setup(config: Dictionary, base_dir: String, cli_args: Dictionary = {}, inje
 		fb["release_lift_m"] = float(fik.get("release_lift_m", 0.0))   # the released foot clears the ground by up to this (sine over the release
 		# blend): a clip that shuffles a foot along the ground at a step start reads as a small step instead of a skate
 		_planted_ref()
+	if cfg.get("feet_ik", {}).get("print_refs", false): print("[playthru character %s] feet refs rest %.6f planted %.6f" % [id, rest_ankle_y, planted_ankle_y])
+	_ref_sets_setup()   # (ref_ranges)
 	if feet_on: _setup_leg_ik()
 	_setup_springs()
 	var off: Dictionary = cfg.get("offset", {})
@@ -178,6 +180,7 @@ func setup(config: Dictionary, base_dir: String, cli_args: Dictionary = {}, inje
 			"hand_prop": L = load(get_script().resource_path.get_base_dir().path_join("../prop/hand_prop.gd").simplify_path()).new()   # (hand_prop) prop/hand_prop.gd
 			"hide_bones": L = load(get_script().resource_path.get_base_dir().path_join("hide_bones.gd")).new()   # (hide_bones) first-person body hiding
 			"prop_pin": L = load(get_script().resource_path.get_base_dir().path_join("prop_pin.gd")).new()   # (prop_pin) small held prop pinned along a bigger held object
+			"groove": L = load(get_script().resource_path.get_base_dir().path_join("groove.gd")).new()   # (groove) on-beat hip dip + head nod over planted motion
 			_: push_warning("playthru character %s: unknown layer type %s" % [id, lc.get("type", "")])
 		if L != null: L.setup(self, lc); layers.append(L)
 	_setup_anchors()
@@ -345,14 +348,44 @@ func _place_root() -> void:
 
 func _ankle_ref() -> void:
 	if not (bidx.has("LeftFoot") and bidx.has("RightFoot")): return
+	var miny = _min_ankle(_ref_range())
+	rest_ankle_y = miny
+	planted_ankle_y = miny
+
+func _min_ankle(rr: Vector2) -> float:
 	var miny = 1e9
-	var rr = _ref_range()
 	for k in 200:
 		var tk = rr.x + (rr.y - rr.x) * k / 199.0
 		eval_anim(tk)
 		for s in ["Left", "Right"]: miny = min(miny, skel.get_bone_global_pose(bidx[s + "Foot"]).origin.y - (gnd(s, tk) - ground))
-	rest_ankle_y = miny
-	planted_ankle_y = miny
+	return miny
+
+# (ref_ranges) feet_ik.ref_ranges [[t0, t1], ...] (t1 may be "end_before:<segment id>"): one set of ankle references per range, each
+# measured like ref_range over its own range (entry 0 exactly as ref_range = entry 0; later entries count only the contact windows
+# inside their range; an entry may instead give the values: {"from": t, "rest": y, "planted": y}); at time t the feet use the set of the
+# last range starting at or before t (before the first: entry 0). Appending a
+# segment with its own range moves neither the earlier feet nor (with a later entry) its own by anything earlier. Overrides ref_range.
+var ref_sets := []      # [{a, rest, planted}]
+func _ref_sets_setup() -> void:
+	var rs = cfg.get("feet_ik", {}).get("ref_ranges", null)
+	if not (rs is Array) or rs.is_empty() or not (bidx.has("LeftFoot") and bidx.has("RightFoot")): return
+	for k in rs.size():
+		if rs[k] is Dictionary:   # explicit values {"from": t, "rest": y, "planted": y} (e.g. copied from another build's log line below)
+			ref_sets.append({"a": float(_ref(rs[k]["from"])), "rest": float(rs[k]["rest"]), "planted": float(rs[k].get("planted", rs[k]["rest"]))})
+			continue
+		var rr = _resolve_range(rs[k])
+		var rest = _min_ankle(rr)
+		var pl = _planted_over(-1e9 if k == 0 else rr.x, rr.y, rest) if feet_blend else rest
+		ref_sets.append({"a": float(_ref(rs[k][0])), "rest": rest, "planted": pl})
+	rest_ankle_y = ref_sets[0]["rest"]; planted_ankle_y = ref_sets[0]["planted"]
+	for e in ref_sets: print("[playthru character %s] feet ref set from %.4f: rest %.6f planted %.6f" % [id, e["a"], e["rest"], e["planted"]])
+
+func _use_ref_set(t: float) -> void:
+	if ref_sets.is_empty(): return
+	var e = ref_sets[0]
+	for r in ref_sets:
+		if t >= r["a"]: e = r
+	rest_ankle_y = e["rest"]; planted_ankle_y = e["planted"]
 
 # (ref_range) feet_ik.ref_range [t0, t1]: the song range the ankle references above are measured over (default the clip range), so
 # appending a later segment cannot move the feet of the earlier ones
@@ -360,6 +393,9 @@ func _ref_range() -> Vector2:
 	# an end given as "end_before:<segment id>" = the clip end of the segment listed before that one (the range a build without it had)
 	var r = cfg.get("feet_ik", {}).get("ref_range", null)
 	if not (r is Array): return clip_range
+	return _resolve_range(r)
+
+func _resolve_range(r: Array) -> Vector2:
 	var e = r[1]
 	if e is String and e.begins_with("end_before:"):
 		var sid = e.substr(11); e = clip_range.y
@@ -371,11 +407,14 @@ func _ref_range() -> Vector2:
 # be a crouch / landing frame, which sinks the soles and over-stretches the legs)
 func _planted_ref() -> void:
 	if not (bidx.has("LeftFoot") and bidx.has("RightFoot")): return
+	planted_ankle_y = _planted_over(-1e9, _ref_range().y, rest_ankle_y)
+
+func _planted_over(r_lo: float, r_hi: float, rest: float) -> float:
 	var C = cfg.get("contacts", tm.get("contacts", {}))
 	var lows = []
 	for s in ["Left", "Right"]:
 		for c in C.get("left" if s == "Left" else "right", []):
-			var c0 = max(float(c[0]), tA + fade_s); var c1 = min(float(c[1]), _ref_range().y)
+			var c0 = max(max(float(c[0]), tA + fade_s), r_lo); var c1 = min(float(c[1]), r_hi)
 			if c1 - c0 < 0.05: continue
 			var lo = 1e9
 			for k in 13:
@@ -383,7 +422,8 @@ func _planted_ref() -> void:
 				eval_anim(tk); lo = min(lo, skel.get_bone_global_pose(bidx[s + "Foot"]).origin.y - (gnd(s, tk) - ground))
 			lows.append(lo)
 	if lows.size() > 0:
-		lows.sort(); planted_ankle_y = max(rest_ankle_y, lows[lows.size() / 2])
+		lows.sort(); return max(rest, lows[lows.size() / 2])
+	return rest
 
 # ---------------------------------------------------------------- IK + springs (built-ins)
 func marker(n: String) -> Node3D:
@@ -521,6 +561,8 @@ func pose_at(t: float) -> void:
 		var a0 = float(_ref(ow["window"][0])); var a1 = float(_ref(ow["window"][1])); var bl = max(float(ow.get("blend_s", 0.3)), 1e-4)
 		position += _Json.vec3(ow["vector"]) * smooth01((t - a0) / bl) * (1.0 - smooth01((t - (a1 - bl)) / bl))
 	_apply_flights(t)
+	for L in layers:
+		if L.has_method("pre_feet"): L.pre_feet(t)   # e.g. a groove dipping the pelvis (the feet IK below keeps planted feet locked)
 	if feet_on: _feet(t)
 	for L in layers:
 		if L.has_method("pre_pose"): L.pre_pose(t)   # e.g. a reach leaning the upper body (before the instrument follows the torso)
@@ -536,6 +578,7 @@ func in_contact(side: String, t: float) -> bool:
 	return t < tA
 
 func _feet(t: float) -> void:
+	_use_ref_set(t)   # (ref_ranges)
 	var gx = skel.global_transform
 	for s in leg_ik.keys():
 		var L: Dictionary = leg_ik[s]

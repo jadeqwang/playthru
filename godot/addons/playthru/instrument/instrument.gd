@@ -60,6 +60,7 @@ var strap_surface = null         # PlaythruStrapSurface
 var strap_taut = null            # PlaythruStrapTaut (strap mode "taut")
 var hinge := {}                  # side -> elbow hinge axis in the upper-arm bone frame (elbow_hinge "auto"); empty = clip bend plane
 var hinge_deg := Vector2(12.0, 30.0)
+var push_continuous := false     # config "push_continuous": the forearm-clearance elbow push ends exactly where the forearm clears (no whole-step jumps)
 var strap_rows := 0              # last strap ribbon for QA: rows across, world positions, signed gaps
 var strap_pos := PackedVector3Array()
 var strap_gap := PackedFloat32Array()
@@ -74,6 +75,7 @@ func setup(character, config: Dictionary, base_dir: String, cli_args: Dictionary
 	C = character; skel = C.skel; bidx = C.bidx; cfg = config; cfg_dir = base_dir
 	name = String(cfg.get("id", "instrument"))
 	kind = String(cfg.get("kind", "guitar"))
+	push_continuous = bool(cfg.get("push_continuous", false))
 	fretting = String(cfg.get("fretting_hand", "LeftHand")).trim_suffix("Hand")
 	strumming = String(cfg.get("strumming_hand", "RightHand")).trim_suffix("Hand")
 	GS = _Json.merge(DEFAULT_SHAPE, cfg.get("shape", {}))
@@ -343,9 +345,18 @@ func reach(s: String, palm_c: Vector3, d: Vector3, n: Vector3, pole: Vector3, G:
 	for it in 4:
 		var W = wrist_for(s, palm_c, d, n)
 		var E = Vector3.ZERO
+		var d_prev := 0.0
 		for k in 6:
 			E = arm_ik(s, W, pole)
-			if push == Vector3.ZERO or forearm_depth(E, W, G, 0.035) <= 0.0: break
+			if push == Vector3.ZERO: break
+			var dep = forearm_depth(E, W, G, 0.035)
+			if dep <= 0.0:
+				if push_continuous and k > 0:
+					# (push_continuous) the last whole push overshot: step back to where the depth crosses 0 (linear between the two
+					# samples) so the elbow moves continuously with the pose instead of jumping by whole push steps between frames
+					pole -= push * (1.0 - d_prev / max(d_prev - dep, 1e-6)); E = arm_ik(s, W, pole)
+				break
+			d_prev = dep
 			pole += push; ik_report["pushes"] += 1
 		var fa = (W - E).normalized()
 		var ang = rad_to_deg(fa.angle_to(d.normalized()))
