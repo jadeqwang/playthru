@@ -32,6 +32,8 @@ def parse():
     ap.add_argument('--fps', type=float, default=None); ap.add_argument('--align', default='travel', choices=['travel', 'none'])
     ap.add_argument('--ground', type=float, default=None, help='character ground height (glTF y); default: measured from the mesh')
     ap.add_argument('--render', default=None); ap.add_argument('--frames', default=None); ap.add_argument('--res', type=int, default=200)
+    ap.add_argument('--calib', default=None, help='JSON overriding the character glb\'s extras.playthru_retarget calibration, e.g. '
+                    '\'{"torso_base": "hipmid", "rest_pitch_deg": {"Neck": 5}}\' (see solve())')
     ap.add_argument('--noflat', action='store_true'); ap.add_argument('--noik', action='store_true')
     ap.add_argument('--jump', action='store_true', help='ballistic re-plan of airborne runs (also on when the timemap says jump_plan: true)')
     ap.add_argument('--nojump', action='store_true', help='never re-plan jumps, even if the timemap asks')
@@ -161,6 +163,8 @@ class Char:
         h = self.idx['Hips']; order = [h]; k = 0
         while k < len(order): order += nodes[order[k]].get('children', []); k += 1
         self.order = order; self.name = {i: short(nodes[i].get('name')) for i in order}
+        # per-character retarget calibration carried by the glb itself (root extras 'playthru_retarget'), see solve() / --calib
+        self.calib = dict((js.get('extras') or {}).get('playthru_retarget') or {})
     def pos(self, nm): return self.p0[nm]
 
 def char_dir(C, b, child):
@@ -202,6 +206,20 @@ def solve(C, P, Q, RS, CT, fps, args, ground, align_yaw, jump_plan=None):
     sd = lambda a, b: RS[SMPL[b]] - RS[SMPL[a]]
     Lc = nrm(C.pos('LeftUpLeg') - C.pos('RightUpLeg')); Ls = nrm(sd('R_Hip', 'L_Hip'))
     up = np.array([0, 1.0, 0])
+    # per-character calibration (glb root extras 'playthru_retarget', overridden by --calib JSON):
+    #   torso_base 'root' (default: torso axis = Hips bone -> Neck, SMPL Pelvis -> Neck) | 'hipmid' (hip-joint midpoint -> Neck on both
+    #     sides; use when the rig's root bone sits off the pelvis centre, e.g. on the belly / crotch surface: a root placed 10 cm in front
+    #     of the hips makes the torso axis lean back in rest, and matching it onto the upright source tips the whole upper body forward)
+    #   rest_pitch_deg {bone: deg}: extra rest correction about the body-left axis for torso-mode bones, + = pitch back/up (e.g. a mesh
+    #     generated with a forward head: {"Neck": 6, "Head": 6}); applied as S_b . P, so every take inherits it
+    cal = dict(C.calib); cal.update(json.loads(args.calib) if getattr(args, 'calib', None) else {})
+    tb = cal.get('torso_base', 'root')
+    if tb == 'hipmid': cbase = 0.5 * (C.pos('LeftUpLeg') + C.pos('RightUpLeg')); sbase = 0.5 * (RS[SMPL['L_Hip']] + RS[SMPL['R_Hip']])
+    else: cbase = C.pos('Hips'); sbase = RS[SMPL['Pelvis']]
+    S_torso = frame(RS[SMPL['Neck']] - sbase, Ls) @ frame(C.pos('Neck') - cbase, Lc).T
+    def pitch(deg):   # rotation about the character's rest body-left axis Lc by -deg (glTF: +X rotation takes +Y toward +Z = forward)
+        a = math.radians(-deg); k = nrm(Lc); K = np.array([[0, -k[2], k[1]], [k[2], 0, -k[0]], [-k[1], k[0], 0]])
+        return np.eye(3) + math.sin(a) * K + (1 - math.cos(a)) * K @ K
     # rest alignment S_b
     S = {}
     for b, (j, dsm, child, mode) in M.items():
@@ -209,7 +227,7 @@ def solve(C, P, Q, RS, CT, fps, args, ground, align_yaw, jump_plan=None):
         if mode == 'hips': S[b] = frame(Ls, up) @ frame(Lc, up).T; continue
         # torso / neck / head: both rests are neutral upright, so keep the character's own (often crooked auto-rig) joint bends and
         # align one shared torso frame (pelvis -> neck + body left) instead of each short bone's direction
-        if mode == 'torso': S[b] = frame(sd('Pelvis', 'Neck'), Ls) @ frame(C.pos('Neck') - C.pos('Hips'), Lc).T; continue
+        if mode == 'torso': S[b] = S_torso @ pitch(float(cal.get('rest_pitch_deg', {}).get(b, 0.0))); continue
         ds = np.array(dsm, float) if not isinstance(dsm[0], str) else sd(*dsm); dc = char_dir(C, b, child)
         S[b] = frame(ds, Ls) @ frame(dc, Lc).T if mode == 'frame' else swing(dc, ds)
     # yaw alignment of the whole take (rotate about +Y so the overall travel heads +Z), applied to P and G
@@ -257,7 +275,7 @@ def solve(C, P, Q, RS, CT, fps, args, ground, align_yaw, jump_plan=None):
     p = fk(ph, Rw)
     W = {s: smooth_flag(CT[s], fps) for s in 'LR'}
     if args.noflat: W = {s: np.zeros(F) for s in 'LR'}
-    info = {'scale': sc, 'place': getattr(args, 'place', 'clip'), 'ground_track': bool(gw), 'a_c': a_c, 'a_s': a_s, 'ground': ground, 'Lchar': Lchar, 'Lsmpl': Lsm, 'align_yaw_deg': math.degrees(align_yaw), 'x0': x0.tolist()}
+    info = {'calib': cal, 'scale': sc, 'place': getattr(args, 'place', 'clip'), 'ground_track': bool(gw), 'a_c': a_c, 'a_s': a_s, 'ground': ground, 'Lchar': Lchar, 'Lsmpl': Lsm, 'align_yaw_deg': math.degrees(align_yaw), 'x0': x0.tolist()}
     if not args.noik:
         tgt = {}
         for S_, s in SIDES:

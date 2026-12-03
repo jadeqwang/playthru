@@ -976,6 +976,102 @@
    "skeleton": "100style-bvh",
    "sha256": "96de23533708ae196f5173314ed9600b6b0d6c360a9e8b4719cfc50ee2b7ef6b",
    "measured_by": "not measured (added 2026-12-02 for locomotion sets; per-stride cadence is in loco_compose logs)"
+  },
+  {
+   "id": "100style.elated_tr1",
+   "dataset": "100style",
+   "file": "100STYLE/Elated/Elated_TR1.bvh",
+   "source_url": "https://zenodo.org/records/8127870",
+   "licence": "CC-BY-4.0",
+   "credit": "100STYLE dataset – Ian Mason (CC BY 4.0)",
+   "tags": [
+    "transitions",
+    "walk",
+    "run",
+    "start",
+    "stop",
+    "turn",
+    "style:elated"
+   ],
+   "pace_spm": null,
+   "speed_mps": null,
+   "fps": 60,
+   "frames": 9545,
+   "skeleton": "100style-bvh",
+   "sha256": "1d3ce18456644ae3ca0cbf884adae984eb80e6253c6f2aba57765f026057b89b",
+   "measured_by": "not measured (added 2026-12-02 as a motion-matching database: real starts, stops, turnarounds; use Frame_Cuts.csv TR1 range)"
+  },
+  {
+   "id": "100style.proud_tr1",
+   "dataset": "100style",
+   "file": "100STYLE/Proud/Proud_TR1.bvh",
+   "source_url": "https://zenodo.org/records/8127870",
+   "licence": "CC-BY-4.0",
+   "credit": "100STYLE dataset – Ian Mason (CC BY 4.0)",
+   "tags": [
+    "transitions",
+    "walk",
+    "run",
+    "start",
+    "stop",
+    "turn",
+    "style:proud"
+   ],
+   "pace_spm": null,
+   "speed_mps": null,
+   "fps": 60,
+   "frames": 8184,
+   "skeleton": "100style-bvh",
+   "sha256": "87b2def0c80abc79dd5629a206f8226ee58cc9883a84ec77e2c7fab1f23e6949",
+   "measured_by": "not measured (added 2026-12-02 as a motion-matching database: real starts, stops, turnarounds; use Frame_Cuts.csv TR1 range)"
+  },
+  {
+   "id": "100style.neutral_tr1",
+   "dataset": "100style",
+   "file": "100STYLE/Neutral/Neutral_TR1.bvh",
+   "source_url": "https://zenodo.org/records/8127870",
+   "licence": "CC-BY-4.0",
+   "credit": "100STYLE dataset – Ian Mason (CC BY 4.0)",
+   "tags": [
+    "transitions",
+    "walk",
+    "run",
+    "start",
+    "stop",
+    "turn",
+    "style:neutral"
+   ],
+   "pace_spm": null,
+   "speed_mps": null,
+   "fps": 60,
+   "frames": 7119,
+   "skeleton": "100style-bvh",
+   "sha256": "11e5f654daae97e3cc80432a7a89965749337b32571cad6ad71a1d1e6e8ff746",
+   "measured_by": "not measured (added 2026-12-02 as a motion-matching database: real starts, stops, turnarounds; use Frame_Cuts.csv TR1 range)"
+  },
+  {
+   "id": "100style.handsinpockets_tr1",
+   "dataset": "100style",
+   "file": "100STYLE/HandsInPockets/HandsInPockets_TR1.bvh",
+   "source_url": "https://zenodo.org/records/8127870",
+   "licence": "CC-BY-4.0",
+   "credit": "100STYLE dataset – Ian Mason (CC BY 4.0)",
+   "tags": [
+    "transitions",
+    "walk",
+    "run",
+    "start",
+    "stop",
+    "turn",
+    "style:handsinpockets"
+   ],
+   "pace_spm": null,
+   "speed_mps": null,
+   "fps": 60,
+   "frames": 6961,
+   "skeleton": "100style-bvh",
+   "sha256": "82213eafbbdc228c627430ea4dfd7527555648389fad263ad5e96f36f10094ae",
+   "measured_by": "not measured (added 2026-12-02 as a motion-matching database: real starts, stops, turnarounds; use Frame_Cuts.csv TR1 range)"
   }
  ]
 }

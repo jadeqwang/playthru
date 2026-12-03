@@ -176,6 +176,8 @@ func setup(config: Dictionary, base_dir: String, cli_args: Dictionary = {}, inje
 			"reach": L = load(get_script().resource_path.get_base_dir().path_join("reach.gd")).new()
 			"worn_prop": L = load(get_script().resource_path.get_base_dir().path_join("worn_prop.gd")).new()
 			"hand_prop": L = load(get_script().resource_path.get_base_dir().path_join("../prop/hand_prop.gd").simplify_path()).new()   # (hand_prop) prop/hand_prop.gd
+			"hide_bones": L = load(get_script().resource_path.get_base_dir().path_join("hide_bones.gd")).new()   # (hide_bones) first-person body hiding
+			"prop_pin": L = load(get_script().resource_path.get_base_dir().path_join("prop_pin.gd")).new()   # (prop_pin) small held prop pinned along a bigger held object
 			_: push_warning("playthru character %s: unknown layer type %s" % [id, lc.get("type", "")])
 		if L != null: L.setup(self, lc); layers.append(L)
 	_setup_anchors()

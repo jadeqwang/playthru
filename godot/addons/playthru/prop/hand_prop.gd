@@ -21,6 +21,8 @@ extends RefCounted
 #           "depth": 0.9}],                     channel position along the palm (0 = wrist, 1 = middle-finger knuckle)
 #       "curl_ratio": [1.0, 1.0, 0.8],          relative closing speed per finger joint (proximal .. distal) in the contact solve
 #       "thumb": [35, 45]                       thumb (flex, opposition) deg before its own contact solve
+#       "thumb_mode": "wrap"|"along",           wrap = over the fist (default); along = drummer grip: thumb along the prop toward its
+#       "thumb_gap_m": 0.003                    far end, pad on its side (searched), distal segment within thumb_gap_m of the surface
 #    }]}
 # Per pose (after the clip, feet, instrument): prop global = skeleton * Hand pose * grip_local; grip fingers = solved local
 # rotations (rest-relative, about the palm curl axes). Window switches blend over `blend_s` (grip frame slerp, finger curls lerp).
@@ -272,7 +274,35 @@ func _solve_curl(P: Dictionary, hd: Dictionary, grip: Transform3D, pc: Dictionar
 		for sg in tseg: pen = max(pen, _cyl_pen(_Skin.skin(skel, sg), A, u, r, half)[0])
 		if pen <= soft: break
 		tv.x -= 2.0
-	out["Thumb"] = tv; rep["Thumb"] = {"flex_opp": [tv.x, tv.y]}
+	if String(pc.get("thumb_mode", "wrap")) == "along":
+		# drummer / matched grip: the thumb lies ALONG the prop toward its far end ("tip", -axis), its pad on the prop's side
+		# (fulcrum between thumb and index). Grid search over (flex, opposition): no more than `soft` pressed in anywhere, the
+		# distal segment within `thumb_gap_m` of the surface, then the best alignment with the tip direction.
+		var best_tv = tv; var best_sc = -1e9
+		var tipdir = -u
+		var t1 = H.origin
+		var tb = _bone(P["hand"] + "HandThumb1")
+		if tb >= 0: t1 = skel.get_bone_global_rest(tb).origin
+		var gmax = float(pc.get("thumb_gap_m", 0.003))
+		for fx in range(-20, 95, 5):
+			for op in range(-90, 95, 10):
+				var cand = Vector2(float(fx), float(op))
+				_set_curl(hd, "Thumb", [], cand)
+				var pen2 = -1e9
+				for sg in tseg: pen2 = max(pen2, _cyl_pen(_Skin.skin(skel, sg), A, u, r, half)[0])
+				if pen2 > soft: continue
+				var d3 = _Skin.skin(skel, tseg[tseg.size() - 1]); var gap = 1e9; var cen = Vector3.ZERO
+				for q in d3:
+					var v = q - A; var sv = v.dot(u); cen += q
+					if abs(sv) > half * 1.6: continue
+					gap = min(gap, (v - u * sv).length() - r)
+				if d3.size() == 0: continue
+				cen /= float(d3.size())
+				var al = (cen - t1).normalized().dot(tipdir)
+				var sc = al * 10.0 - max(gap - gmax, 0.0) * 5000.0
+				if sc > best_sc: best_sc = sc; best_tv = cand
+		tv = best_tv; _set_curl(hd, "Thumb", [], tv); rep["thumb_score"] = snappedf(best_sc, 0.01)
+	out["Thumb"] = tv; rep["Thumb"] = {"flex_opp": [tv.x, tv.y], "mode": String(pc.get("thumb_mode", "wrap"))}
 	var pp = _cyl_pen(_Skin.skin(skel, hd["palm"]), A, u, r, half)
 	rep["palm"] = {"pen_mm": snappedf(pp[0] * 1000.0, 0.1), "contact_pts": pp[1]}; rep["fit"] = P.get("fit", {})
 	report[P["id"]] = report.get(P["id"], {}); report[P["id"]]["solve"] = report[P["id"]].get("solve", []) + [rep]

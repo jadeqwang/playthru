@@ -6,10 +6,14 @@ extends RefCounted
 #      "window": [t0, t1], "blend_s": 0.15,            # weight eases in from t0 and out to t1 (smoothstep); blend_in_s / blend_out_s
 #                                                       # override each side (0 = cut: hand a window over to the next one, which is
 #                                                       # applied on top: windows apply in start order, each on the result of the last)
-#      "target": {"space": "world" | "instrument" | "bone" | "track",
-#                 "point": [x, y, z],                   # palm centre (world m / instrument-local / bone-local)
+#      "target": {"space": "world" | "instrument" | "bone" | "track" | "skin",
+#                 "point": [x, y, z],                   # palm centre (world m / instrument-local / bone-local / skin: model rest space)
 #                 "bone": "Head",                       # space bone
+#                 "weights": {"LeftUpLeg": 0.8, "Hips": 0.2},   # space skin: the point (and d / n) ride the skinned surface like a
+#                                                       # vertex with these skin weights (linear blend of the bones' skin transforms):
+#                                                       # a hand in a trouser pocket, on a thigh, on a hip, following the body
 #                 "track": {"t0", "rate", "p": [[x, y, z], ...]}, "offset": [x, y, z]   # space track: a world path (e.g. a dumped hand)
+#                          optional "d" / "n": [[x, y, z], ...] per sample (world): the hand frame follows a moving object (track_frame)
 #                 "d": [x, y, z], "n": [x, y, z]},      # optional hand frame in the same space: d = fingers, n = palm normal (out of
 #                                                       # the palm); without them the hand keeps the incoming (clip) orientation
 #      "press": {"t": th, "dir": [x, y, z], "depth_m": 0.03, "dur_s": 0.12},   # optional: the palm comes in along dir and reaches the
@@ -103,14 +107,30 @@ func _target(w: Dictionary, t: float) -> Array:
 			if C.instrument == null: return []
 			X = gi * C.instrument.prop.global_transform
 		"bone": X = C.gp(C.bidx[String(tg["bone"])])
+		"skin":
+			var ws: Dictionary = tg.get("weights", {})
+			var o = Vector3.ZERO; var bx = Vector3.ZERO; var by = Vector3.ZERO; var bz = Vector3.ZERO; var tot = 0.0
+			for bn in ws.keys():
+				if not C.bidx.has(bn): continue
+				var bi: int = C.bidx[bn]; var k = float(ws[bn])
+				var K: Transform3D = C.gp(bi) * skel.get_bone_global_rest(bi).affine_inverse()
+				o += K.origin * k; bx += K.basis.x * k; by += K.basis.y * k; bz += K.basis.z * k; tot += k
+			if tot <= 0.0: return []
+			X = Transform3D(Basis(bx / tot, by / tot, bz / tot), o / tot)
 		"track":
 			var tr: Dictionary = tg["track"]; var P: Array = tr["p"]
 			var f = clamp((t - float(tr["t0"])) * float(tr["rate"]), 0.0, P.size() - 1.001); var i = int(f)
 			p = _vec(P[i]).lerp(_vec(P[min(i + 1, P.size() - 1)]), f - i) + _vec(tg.get("offset", [0, 0, 0]))
 			X = gi
+			if tr.has("d") and tr.has("n"):   # (track_frame) per-sample hand frame (world): a hand on a moving object (a carried tripod's leg)
+				var Dd: Array = tr["d"]; var Nn: Array = tr["n"]; var j2 = min(i + 1, P.size() - 1)
+				return _press(w, t, gi, sp, X * p, (gi.basis * _vec(Dd[i]).lerp(_vec(Dd[j2]), f - i)).normalized(), (gi.basis * _vec(Nn[i]).lerp(_vec(Nn[j2]), f - i)).normalized())
 	var palm = X * p
 	var d = null; var n = null
 	if tg.has("d") and tg.has("n"): d = (X.basis * _vec(tg["d"])).normalized(); n = (X.basis * _vec(tg["n"])).normalized()
+	return _press(w, t, gi, sp, palm, d, n, X)
+
+func _press(w: Dictionary, t: float, gi: Transform3D, sp: String, palm: Vector3, d, n, X := Transform3D()) -> Array:
 	if w.has("press"):
 		var pr: Dictionary = w["press"]
 		var dir = (X.basis * _vec(pr.get("dir", [0, 0, 1]))).normalized() if sp != "track" else (gi.basis * _vec(pr.get("dir", [0, 0, 1]))).normalized()
@@ -186,6 +206,17 @@ func _apply(w: Dictionary, wt: float, t: float) -> void:
 	if wt < 1.0:
 		for bi in save.keys(): skel.set_bone_pose_rotation(bi, (save[bi] as Quaternion).slerp(skel.get_bone_pose_rotation(bi), wt))
 	last = {"w": wt, "palm": skel.global_transform * palm, "wrist_deg": wrist_deg}
+
+# dump QA series "reach_<Hand>": [target palm centre, achieved palm centre (world), (weight, wrist deg, 0)] per dumped frame
+# (inactive: target = achieved, weight 0)
+func dump_series() -> Dictionary:
+	return {"reach_" + hand: _series_row}
+
+func _series_row() -> PackedVector3Array:
+	var ih: int = C.bidx[hand + "Hand"]; var H: Transform3D = C.gp(ih)
+	var got: Vector3 = skel.global_transform * palm_centre(H.basis, H.origin)
+	var w = float(last.get("w", 0.0))
+	return PackedVector3Array([last["palm"] if w > 0.0 else got, got, Vector3(w, float(last.get("wrist_deg", 0.0)), 0.0)])
 
 static func _Json_vec2(a) -> Vector2:
 	return Vector2(float(a[0]), float(a[1]))

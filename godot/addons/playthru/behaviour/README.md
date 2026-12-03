@@ -14,6 +14,7 @@ frame-by-frame parity diff against another engine's recording (useful when porti
 | `three_cam.gd` | `PlaythruThreeCam` | three.js camera `lookAt` / `rotateZ` / aim on double Arrays (camera rigs ported from three.js); `spring_follow`: an order-free damped-spring chase camera (re-integrated from the shot start each frame). |
 | `shatter.gd` | `PlaythruShatter` | 2D UI shatter: a plate texture cut into a tile grid over bands, tiles fly off on closed-form ballistic arcs (hash delay, spin, shrink, fade, crack flash). |
 | `shatter_layer.gd` + `shatter_plate.gdshader` | `PlaythruShatterLayer` | SubViewport that draws a `PlaythruShatter` (one MultiMesh of tile quads) -> premultiplied overlay texture to composite after the post chain. |
+| `reticle_layer.gd` + `reticle.gdshader` | `PlaythruReticleLayer` | First-person aim reticle (dark rim + dot + an outer ring that snaps onto a target and pops), drawn analytically into a transparent SubViewport -> premultiplied overlay texture to composite after the post chain; `project(p, cam, aspect)` = NDC of a world point for a three.js-style camera (snap-to-target without a Camera3D). |
 
 Typical runner loop (per rendered sub-frame, after characters are posed at t):
 

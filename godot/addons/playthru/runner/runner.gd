@@ -88,6 +88,11 @@ static func make_dumper(chars: Array, o: Dictionary = {}):
 		if I != null and I.fret != null:
 			opts["extra"] = {"fret": I.fret.dump_extra()}
 			opts["series"] = {"fret": I.fret.sample_world}
+		for L in H.layers:   # layers may add QA series (e.g. reach: target vs achieved palm)
+			if L.has_method("dump_series"):
+				if not opts.has("series"): opts["series"] = {}
+				var ds: Dictionary = L.dump_series()
+				for k in ds.keys(): opts["series"][k] = ds[k]
 		d.add_character(H.id, H.skel, opts)
 		if I != null: d.add_prop("%s_%s" % [I.kind, H.id], I.prop, I.dump_options())
 	return d

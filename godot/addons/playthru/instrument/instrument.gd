@@ -15,8 +15,8 @@ extends Node3D
 #   until the forearm clears the body / neck; the forearm takes half the hand's roll. Fingers: rest-relative curls (chord
 #   library), loose pick grip. Strum: wrist flick + small swing from the character's strum table. Fretting hand slides only on
 #   chord changes (every `chord_change_every_beats` beats).
-# - Optional static chord hand (PlaythruFretHold), strap ribbon (simple spline) or strap on the skinned surface
-#   (PlaythruStrapSurface), free-hand windows (the clip's own arm plays), hand overrides (e.g. a legacy prop throw).
+# - Optional static chord hand (PlaythruFretHold), strap ribbon (simple spline), strap on the skinned surface
+#   (PlaythruStrapSurface) or a taut strap on body-bound anchors (PlaythruStrapTaut, headless-safe), free-hand windows (the clip's own arm plays), hand overrides (e.g. a legacy prop throw).
 # Assumes a right-handed player (fretting Left, strumming Right). Phase 2: TwoBoneIK3D / SkeletonModifier3D with palm targets
 # instead of the analytic IK; Jolt soft body or cloth strap; strum driver from the beat map; left-handed players.
 const _Json = preload("../core/json.gd")
@@ -24,6 +24,7 @@ const _Gltf = preload("../core/gltf.gd")
 const _Skin = preload("../core/skinning.gd")
 const _Fret = preload("fret_hold.gd")
 const _StrapSurface = preload("strap_surface.gd")
+const _StrapTaut = preload("strap_taut.gd")
 const _LegacyNatural = preload("../legacy/natural_guitar_layer.gd")
 
 const DEFAULT_SHAPE = {"body": {"cx": 0.0, "a": 0.23, "b": 0.17, "z0": -0.025, "z1": 0.03},
@@ -56,6 +57,9 @@ var fret = null                  # PlaythruFretHold
 var strap_mode := "ribbon"
 var strap_mi: MeshInstance3D = null
 var strap_surface = null         # PlaythruStrapSurface
+var strap_taut = null            # PlaythruStrapTaut (strap mode "taut")
+var hinge := {}                  # side -> elbow hinge axis in the upper-arm bone frame (elbow_hinge "auto"); empty = clip bend plane
+var hinge_deg := Vector2(12.0, 30.0)
 var strap_rows := 0              # last strap ribbon for QA: rows across, world positions, signed gaps
 var strap_pos := PackedVector3Array()
 var strap_gap := PackedFloat32Array()
@@ -95,6 +99,7 @@ func setup(character, config: Dictionary, base_dir: String, cli_args: Dictionary
 			"blend_s": float(cw.get("blend_s", 0.3)), "x_dir": _Json.vec3(cw.get("x_dir", [0.55, 0.83, 0.0])), "z_dir": _Json.vec3(cw.get("z_dir", [0.0, 0.0, -1.0])),
 			"pos": _Json.vec2(cw.get("pos", [-0.06, 0.14])), "clearance_m": float(cw.get("clearance_m", 0.03))})
 	_solve_place()
+	_solve_hinge()
 	if not carry.is_empty(): _solve_carry()
 	var sc: Dictionary = cfg.get("strap", {})
 	strap_mode = String(sc.get("mode", "ribbon"))
@@ -104,6 +109,9 @@ func setup(character, config: Dictionary, base_dir: String, cli_args: Dictionary
 		sm.cull_mode = BaseMaterial3D.CULL_DISABLED
 		strap_mi.material_override = sm
 		add_child(strap_mi)
+	# taut strap anchors first: the surface strap adds hidden skinned torso copies under the model that would be sampled twice
+	if strap_mode == "taut":
+		strap_taut = _StrapTaut.new(); strap_taut.setup(self, sc.get("taut", {}))
 	# the skinned-surface strap needs a renderer (skin bake); with qa_gaps it also measures the ribbon's gap to the body
 	var renderer = DisplayServer.get_name() != "headless"
 	if renderer and (strap_mode == "surface" or bool(sc.get("qa_gaps", false))):
@@ -223,6 +231,33 @@ func _solve_place() -> void:
 	torso_dims = {"front": front[int(front.size() * 0.97)] if front.size() else 0.12, "back": back[int(back.size() * 0.03)] if back.size() else -0.1,
 		"halfw": halfw[int(halfw.size() * 0.97)] if halfw.size() else 0.17}
 
+# elbow_hinge "auto" (instrument config; default "clip" = the clip's own bend plane every frame): the elbow hinge axis of each arm in
+# its upper-arm bone frame, the flex-weighted mean of the clip's bend normal over the solve range (frames bent under hinge_deg.x count
+# nothing); arm_ik uses it where the clip arm is nearly straight. {"mode": "auto", "blend_deg": [12, 30], "samples": 60,
+# "axis": {"Right": [x, y, z]} (optional fixed axis per side instead of the solved one)}
+func _solve_hinge() -> void:
+	var hc = cfg.get("elbow_hinge", "clip")
+	if hc is String: hc = {"mode": hc}
+	if String(hc.get("mode", "clip")) != "auto": return
+	hinge_deg = _Json.vec2(hc.get("blend_deg", [12, 30]))
+	var R = solve_range(); var n = int(hc.get("samples", 60))
+	var acc = {fretting: Vector3.ZERO, strumming: Vector3.ZERO}; var wsum = {fretting: 0.0, strumming: 0.0}
+	for k in n:
+		C.eval_anim(R.x + (R.y - R.x) * k / max(n - 1, 1))
+		for s in acc.keys():
+			var A = C.gp(bidx[s + "Arm"]); var E = C.gp(bidx[s + "ForeArm"]).origin; var W = C.gp(bidx[s + "Hand"]).origin
+			var u1 = E - A.origin; var u2 = W - E; var bn = u1.cross(u2)
+			if bn.length() < 1e-6: continue
+			var fl = rad_to_deg(u1.angle_to(u2))
+			var w = pow(sin(deg_to_rad(fl)), 2) * C.smooth01((fl - hinge_deg.x) / max(hinge_deg.y - hinge_deg.x, 1e-3))
+			acc[s] += (A.basis.orthonormalized().transposed() * bn.normalized()) * w; wsum[s] += w
+	var fixed: Dictionary = hc.get("axis", {})      # optional per-side axis (upper-arm bone frame), e.g. the rig's hinge measured on a well-bent clip
+	for s in acc.keys():
+		if fixed.has(s):
+			hinge[s] = _Json.vec3(fixed[s]).normalized(); print("[playthru instrument %s/%s] elbow hinge %s: %s (config axis)" % [C.id, name, s, hinge[s]]); continue
+		if wsum[s] > 0.5 and (acc[s] as Vector3).length() > 0.25 * wsum[s]: hinge[s] = (acc[s] as Vector3).normalized()
+		print("[playthru instrument %s/%s] elbow hinge %s: %s (weight %.2f)" % [C.id, name, s, hinge.get(s, "clip bend plane"), wsum[s]])
+
 # ---------------------------------------------------------------- arm / hand IK (skeleton space)
 func arm_ik(s: String, W: Vector3, pole: Vector3) -> Vector3:
 	# analytic two-bone IK: upper arm swung + twisted so the bend plane contains the pole, forearm aimed at W; returns the elbow
@@ -242,6 +277,13 @@ func arm_ik(s: String, W: Vector3, pole: Vector3) -> Vector3:
 	var R1 = Basis(Quaternion(du, dn))
 	var Bu = R1 * A.basis
 	var bn0 = (E0 - S).cross(W0 - E0); var bn = (E - S).cross(W - E)
+	if hinge.has(s):
+		# elbow_hinge "auto": a near-straight clip arm has no reliable bend plane (its normal swings freely and the upper arm rolls
+		# with it, candy-wrapping the shoulder); below hinge_deg.y of clip elbow flex the bend plane comes from the solved hinge axis
+		var hw: Vector3 = A.basis.orthonormalized() * (hinge[s] as Vector3)
+		var wc = C.smooth01((rad_to_deg((E0 - S).angle_to(W0 - E0)) - hinge_deg.x) / max(hinge_deg.y - hinge_deg.x, 1e-3))
+		var mix = hw.lerp(bn0.normalized() if bn0.length() > 1e-6 else hw, wc)
+		bn0 = mix if mix.length() > 1e-3 else hw
 	if bn0.length() > 1e-5 and bn.length() > 1e-5:
 		var b0 = R1 * bn0; b0 = (b0 - dn * b0.dot(dn)).normalized(); var b1 = (bn - dn * bn.dot(dn)).normalized()
 		Bu = Basis(dn, atan2(b0.cross(b1).dot(dn), b0.dot(b1))) * Bu
@@ -520,6 +562,8 @@ func strap(gx: Transform3D, T: Transform3D) -> void:
 	if strap_mi == null or not gpts.has("strap_top") or not gpts.has("strap_bottom"): return
 	if strap_surface != null and strap_surface.enabled:
 		strap_surface.build(C.cur_t, T); return
+	if strap_taut != null:
+		strap_taut.build(gx, T); return
 	var up = T.basis.y
 	var fr: float = torso_dims["front"]; var bk: float = torso_dims["back"]; var hw: float = torso_dims["halfw"]
 	var ls = C.gp(bidx["LeftShoulder"]).origin.lerp(C.gp(bidx["LeftArm"]).origin, 0.55) if bidx.has("LeftShoulder") else C.gp(bidx["LeftArm"]).origin
