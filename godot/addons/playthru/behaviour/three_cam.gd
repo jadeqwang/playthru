@@ -72,3 +72,22 @@ static func aim(eye: Array, target: Array, fov: float, roll_deg: float = 0.0, ne
 	var q := look_at(eye, target)
 	if roll_deg != 0.0: q = rotate_z(q, roll_deg * PI / 180.0)
 	return {"p": [float(eye[0]), float(eye[1]), float(eye[2])], "q": q, "fov": fov, "near": maxf(near_min, _len(_sub(eye, target)) * near_k), "far": far}
+
+## A damped-spring camera chase that stays a PURE function of t (frames order-free, no state between frames): the rig
+## fn(t) -> {pos: [x,y,z], tgt: [x,y,z], fov?, ...} is integrated (semi-implicit Euler, stiffness w, damping zeta) from
+## max(t0, t - look) to t in steps of ~dt, starting at rest on the rig. Returns the rig's last dict with pos / tgt replaced
+## by the sprung ones (fov defaults to 50). t0 = the shot start (the spring never looks before it).
+static func spring_follow(fn: Callable, t: float, t0: float, w: float = 6.0, zeta: float = 0.72, look_s: float = 1.2, dt: float = 1.0 / 120.0) -> Dictionary:
+	var ts := maxf(t0, t - look_s); var s0: Dictionary = fn.call(ts)
+	var p: Array = (s0["pos"] as Array).duplicate(); var q: Array = (s0["tgt"] as Array).duplicate(); var vp := [0.0, 0.0, 0.0]; var vq := [0.0, 0.0, 0.0]
+	var n := maxi(0, int(round((t - ts) / dt))); var h := (t - ts) / n if n > 0 else 0.0; var last := s0
+	for i in range(1, n + 1):
+		var d: Dictionary = fn.call(ts + i * h); last = d
+		for pair in [[p, vp, d["pos"]], [q, vq, d["tgt"]]]:
+			var x: Array = pair[0]; var v: Array = pair[1]; var g: Array = pair[2]
+			for c in 3:
+				var acc: float = w * w * (float(g[c]) - x[c]) - 2.0 * zeta * w * v[c]
+				v[c] += acc * h
+			for c in 3: x[c] += v[c] * h
+	var out := last.duplicate(); out["pos"] = p; out["tgt"] = q; out["fov"] = last.get("fov", 50.0)
+	return out

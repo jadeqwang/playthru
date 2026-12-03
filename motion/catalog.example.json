@@ -516,6 +516,466 @@
     "status": "partial",
     "how": "file hashes verified; motion description (walk) from use, CMU per-motion description text not re-checked"
    }
+  },
+  {
+   "id": "100style.elated_fr",
+   "dataset": "100style",
+   "file": "100STYLE/Elated/Elated_FR.bvh",
+   "source_url": "https://zenodo.org/records/8127870",
+   "licence": "CC-BY-4.0",
+   "credit": "100STYLE dataset – Ian Mason (CC BY 4.0)",
+   "tags": [
+    "run",
+    "forward",
+    "style:elated"
+   ],
+   "pace_spm": null,
+   "speed_mps": null,
+   "fps": 60,
+   "frames": 4268,
+   "skeleton": "100style-bvh",
+   "sha256": "f10060d712c401331c77a6ef229c1c381955564e320b44cfea233cc60dd0b088",
+   "measured_by": "not measured (added 2026-12-02 for locomotion sets; per-stride cadence is in loco_compose logs)"
+  },
+  {
+   "id": "100style.elated_id",
+   "dataset": "100style",
+   "file": "100STYLE/Elated/Elated_ID.bvh",
+   "source_url": "https://zenodo.org/records/8127870",
+   "licence": "CC-BY-4.0",
+   "credit": "100STYLE dataset – Ian Mason (CC BY 4.0)",
+   "tags": [
+    "idle",
+    "standing",
+    "style:elated"
+   ],
+   "pace_spm": null,
+   "speed_mps": null,
+   "fps": 60,
+   "frames": 1481,
+   "skeleton": "100style-bvh",
+   "sha256": "e400e99295abd5432af79c1d554a3ef5c09fa487fa6d83988d4a637ab63d9946",
+   "measured_by": "not measured (added 2026-12-02 for locomotion sets; per-stride cadence is in loco_compose logs)"
+  },
+  {
+   "id": "100style.handsinpockets_fr",
+   "dataset": "100style",
+   "file": "100STYLE/HandsInPockets/HandsInPockets_FR.bvh",
+   "source_url": "https://zenodo.org/records/8127870",
+   "licence": "CC-BY-4.0",
+   "credit": "100STYLE dataset – Ian Mason (CC BY 4.0)",
+   "tags": [
+    "run",
+    "forward",
+    "style:handsinpockets"
+   ],
+   "pace_spm": null,
+   "speed_mps": null,
+   "fps": 60,
+   "frames": 4458,
+   "skeleton": "100style-bvh",
+   "sha256": "bcf259b40e887c614b7ba7766348aa487e44b362352f41d3b577680bd82f8ba5",
+   "measured_by": "not measured (added 2026-12-02 for locomotion sets; per-stride cadence is in loco_compose logs)"
+  },
+  {
+   "id": "100style.handsinpockets_id",
+   "dataset": "100style",
+   "file": "100STYLE/HandsInPockets/HandsInPockets_ID.bvh",
+   "source_url": "https://zenodo.org/records/8127870",
+   "licence": "CC-BY-4.0",
+   "credit": "100STYLE dataset – Ian Mason (CC BY 4.0)",
+   "tags": [
+    "idle",
+    "standing",
+    "style:handsinpockets"
+   ],
+   "pace_spm": null,
+   "speed_mps": null,
+   "fps": 60,
+   "frames": 2095,
+   "skeleton": "100style-bvh",
+   "sha256": "27d182eac9439b5356dddc3f6d1a72eff3114ae4ea9eb3b5302f6826e2757b88",
+   "measured_by": "not measured (added 2026-12-02 for locomotion sets; per-stride cadence is in loco_compose logs)"
+  },
+  {
+   "id": "100style.heavyset_fr",
+   "dataset": "100style",
+   "file": "100STYLE/Heavyset/Heavyset_FR.bvh",
+   "source_url": "https://zenodo.org/records/8127870",
+   "licence": "CC-BY-4.0",
+   "credit": "100STYLE dataset – Ian Mason (CC BY 4.0)",
+   "tags": [
+    "run",
+    "forward",
+    "style:heavyset"
+   ],
+   "pace_spm": null,
+   "speed_mps": null,
+   "fps": 60,
+   "frames": 4854,
+   "skeleton": "100style-bvh",
+   "sha256": "767ed93875609d9dfe54cf55d42912b2be3d8f5df9cf9ec6c417a2cf18b2fd87",
+   "measured_by": "not measured (added 2026-12-02 for locomotion sets; per-stride cadence is in loco_compose logs)"
+  },
+  {
+   "id": "100style.heavyset_id",
+   "dataset": "100style",
+   "file": "100STYLE/Heavyset/Heavyset_ID.bvh",
+   "source_url": "https://zenodo.org/records/8127870",
+   "licence": "CC-BY-4.0",
+   "credit": "100STYLE dataset – Ian Mason (CC BY 4.0)",
+   "tags": [
+    "idle",
+    "standing",
+    "style:heavyset"
+   ],
+   "pace_spm": null,
+   "speed_mps": null,
+   "fps": 60,
+   "frames": 1933,
+   "skeleton": "100style-bvh",
+   "sha256": "af92a3154ff35d4e287f05885e27d5aa14f541894973fe69d9405feaf0d6ad9e",
+   "measured_by": "not measured (added 2026-12-02 for locomotion sets; per-stride cadence is in loco_compose logs)"
+  },
+  {
+   "id": "100style.monk_fr",
+   "dataset": "100style",
+   "file": "100STYLE/Monk/Monk_FR.bvh",
+   "source_url": "https://zenodo.org/records/8127870",
+   "licence": "CC-BY-4.0",
+   "credit": "100STYLE dataset – Ian Mason (CC BY 4.0)",
+   "tags": [
+    "run",
+    "forward",
+    "style:monk"
+   ],
+   "pace_spm": null,
+   "speed_mps": null,
+   "fps": 60,
+   "frames": 5937,
+   "skeleton": "100style-bvh",
+   "sha256": "6662b7eaa7883bc61c52628847c51af1ab14b0053b0793e91c42609cbf9c13b1",
+   "measured_by": "not measured (added 2026-12-02 for locomotion sets; per-stride cadence is in loco_compose logs)"
+  },
+  {
+   "id": "100style.monk_id",
+   "dataset": "100style",
+   "file": "100STYLE/Monk/Monk_ID.bvh",
+   "source_url": "https://zenodo.org/records/8127870",
+   "licence": "CC-BY-4.0",
+   "credit": "100STYLE dataset – Ian Mason (CC BY 4.0)",
+   "tags": [
+    "idle",
+    "standing",
+    "style:monk"
+   ],
+   "pace_spm": null,
+   "speed_mps": null,
+   "fps": 60,
+   "frames": 2048,
+   "skeleton": "100style-bvh",
+   "sha256": "ff2837f1333bb67d76f4af0d23bbd841940c2a93c4f06bd727e6add6fd0b5aac",
+   "measured_by": "not measured (added 2026-12-02 for locomotion sets; per-stride cadence is in loco_compose logs)"
+  },
+  {
+   "id": "100style.neutral_fr",
+   "dataset": "100style",
+   "file": "100STYLE/Neutral/Neutral_FR.bvh",
+   "source_url": "https://zenodo.org/records/8127870",
+   "licence": "CC-BY-4.0",
+   "credit": "100STYLE dataset – Ian Mason (CC BY 4.0)",
+   "tags": [
+    "run",
+    "forward",
+    "style:neutral"
+   ],
+   "pace_spm": null,
+   "speed_mps": null,
+   "fps": 60,
+   "frames": 4625,
+   "skeleton": "100style-bvh",
+   "sha256": "f46ca526027a3654c8939a0123413f6008906fb32125d5e885eafcaa830831cb",
+   "measured_by": "not measured (added 2026-12-02 for locomotion sets; per-stride cadence is in loco_compose logs)"
+  },
+  {
+   "id": "100style.neutral_id",
+   "dataset": "100style",
+   "file": "100STYLE/Neutral/Neutral_ID.bvh",
+   "source_url": "https://zenodo.org/records/8127870",
+   "licence": "CC-BY-4.0",
+   "credit": "100STYLE dataset – Ian Mason (CC BY 4.0)",
+   "tags": [
+    "idle",
+    "standing",
+    "style:neutral"
+   ],
+   "pace_spm": null,
+   "speed_mps": null,
+   "fps": 60,
+   "frames": 2103,
+   "skeleton": "100style-bvh",
+   "sha256": "71aead2e3246bdb47a5b839cb3e60e0574e9a1a046c071cc147e2922a35f259f",
+   "measured_by": "not measured (added 2026-12-02 for locomotion sets; per-stride cadence is in loco_compose logs)"
+  },
+  {
+   "id": "100style.proud_fr",
+   "dataset": "100style",
+   "file": "100STYLE/Proud/Proud_FR.bvh",
+   "source_url": "https://zenodo.org/records/8127870",
+   "licence": "CC-BY-4.0",
+   "credit": "100STYLE dataset – Ian Mason (CC BY 4.0)",
+   "tags": [
+    "run",
+    "forward",
+    "style:proud"
+   ],
+   "pace_spm": null,
+   "speed_mps": null,
+   "fps": 60,
+   "frames": 4786,
+   "skeleton": "100style-bvh",
+   "sha256": "d467303e5a39a36de5c9b3ecabf1696cd45f0a8709acead46e85e8c21cb6ed59",
+   "measured_by": "not measured (added 2026-12-02 for locomotion sets; per-stride cadence is in loco_compose logs)"
+  },
+  {
+   "id": "100style.proud_id",
+   "dataset": "100style",
+   "file": "100STYLE/Proud/Proud_ID.bvh",
+   "source_url": "https://zenodo.org/records/8127870",
+   "licence": "CC-BY-4.0",
+   "credit": "100STYLE dataset – Ian Mason (CC BY 4.0)",
+   "tags": [
+    "idle",
+    "standing",
+    "style:proud"
+   ],
+   "pace_spm": null,
+   "speed_mps": null,
+   "fps": 60,
+   "frames": 1559,
+   "skeleton": "100style-bvh",
+   "sha256": "9e29739d07c5b8d340011907099d11e298182de9280701d76e8497fd6826382b",
+   "measured_by": "not measured (added 2026-12-02 for locomotion sets; per-stride cadence is in loco_compose logs)"
+  },
+  {
+   "id": "100style.rushed_fr",
+   "dataset": "100style",
+   "file": "100STYLE/Rushed/Rushed_FR.bvh",
+   "source_url": "https://zenodo.org/records/8127870",
+   "licence": "CC-BY-4.0",
+   "credit": "100STYLE dataset – Ian Mason (CC BY 4.0)",
+   "tags": [
+    "run",
+    "forward",
+    "style:rushed"
+   ],
+   "pace_spm": null,
+   "speed_mps": null,
+   "fps": 60,
+   "frames": 2966,
+   "skeleton": "100style-bvh",
+   "sha256": "b39212990d4ddbaeb5c8f813f246fd8de463a409965ee5be5ea0f0dce31c888f",
+   "measured_by": "not measured (added 2026-12-02 for locomotion sets; per-stride cadence is in loco_compose logs)"
+  },
+  {
+   "id": "100style.rushed_fw",
+   "dataset": "100style",
+   "file": "100STYLE/Rushed/Rushed_FW.bvh",
+   "source_url": "https://zenodo.org/records/8127870",
+   "licence": "CC-BY-4.0",
+   "credit": "100STYLE dataset – Ian Mason (CC BY 4.0)",
+   "tags": [
+    "walk",
+    "forward",
+    "style:rushed"
+   ],
+   "pace_spm": null,
+   "speed_mps": null,
+   "fps": 60,
+   "frames": 3612,
+   "skeleton": "100style-bvh",
+   "sha256": "c6fd20797c3d75afd99ea9c8588ac89d722912083703ef778012d0c7e1a91758",
+   "measured_by": "not measured (added 2026-12-02 for locomotion sets; per-stride cadence is in loco_compose logs)"
+  },
+  {
+   "id": "100style.rushed_id",
+   "dataset": "100style",
+   "file": "100STYLE/Rushed/Rushed_ID.bvh",
+   "source_url": "https://zenodo.org/records/8127870",
+   "licence": "CC-BY-4.0",
+   "credit": "100STYLE dataset – Ian Mason (CC BY 4.0)",
+   "tags": [
+    "idle",
+    "standing",
+    "style:rushed"
+   ],
+   "pace_spm": null,
+   "speed_mps": null,
+   "fps": 60,
+   "frames": 1800,
+   "skeleton": "100style-bvh",
+   "sha256": "ed068f83d23818a04fab1b615b602b7ccdbc186ceb88be98b2f7cfd8695b7720",
+   "measured_by": "not measured (added 2026-12-02 for locomotion sets; per-stride cadence is in loco_compose logs)"
+  },
+  {
+   "id": "100style.skip_fr",
+   "dataset": "100style",
+   "file": "100STYLE/Skip/Skip_FR.bvh",
+   "source_url": "https://zenodo.org/records/8127870",
+   "licence": "CC-BY-4.0",
+   "credit": "100STYLE dataset – Ian Mason (CC BY 4.0)",
+   "tags": [
+    "run",
+    "forward",
+    "style:skip"
+   ],
+   "pace_spm": null,
+   "speed_mps": null,
+   "fps": 60,
+   "frames": 4821,
+   "skeleton": "100style-bvh",
+   "sha256": "c0744fe7ace22feaf27b60a2e478533e0c7413caa2a65b94f94d4c0e410d5ab9",
+   "measured_by": "not measured (added 2026-12-02 for locomotion sets; per-stride cadence is in loco_compose logs)"
+  },
+  {
+   "id": "100style.skip_fw",
+   "dataset": "100style",
+   "file": "100STYLE/Skip/Skip_FW.bvh",
+   "source_url": "https://zenodo.org/records/8127870",
+   "licence": "CC-BY-4.0",
+   "credit": "100STYLE dataset – Ian Mason (CC BY 4.0)",
+   "tags": [
+    "walk",
+    "forward",
+    "style:skip"
+   ],
+   "pace_spm": null,
+   "speed_mps": null,
+   "fps": 60,
+   "frames": 5987,
+   "skeleton": "100style-bvh",
+   "sha256": "f5abcad6caeb5333b68fff483f87cb4e063381fe69ac4af75c74529a74fcd433",
+   "measured_by": "not measured (added 2026-12-02 for locomotion sets; per-stride cadence is in loco_compose logs)"
+  },
+  {
+   "id": "100style.skip_id",
+   "dataset": "100style",
+   "file": "100STYLE/Skip/Skip_ID.bvh",
+   "source_url": "https://zenodo.org/records/8127870",
+   "licence": "CC-BY-4.0",
+   "credit": "100STYLE dataset – Ian Mason (CC BY 4.0)",
+   "tags": [
+    "idle",
+    "standing",
+    "style:skip"
+   ],
+   "pace_spm": null,
+   "speed_mps": null,
+   "fps": 60,
+   "frames": 1487,
+   "skeleton": "100style-bvh",
+   "sha256": "95d4ced7929bd5ac5785bf204162c77c078ddde388922927da2feb82c58396d5",
+   "measured_by": "not measured (added 2026-12-02 for locomotion sets; per-stride cadence is in loco_compose logs)"
+  },
+  {
+   "id": "100style.strutting_fr",
+   "dataset": "100style",
+   "file": "100STYLE/Strutting/Strutting_FR.bvh",
+   "source_url": "https://zenodo.org/records/8127870",
+   "licence": "CC-BY-4.0",
+   "credit": "100STYLE dataset – Ian Mason (CC BY 4.0)",
+   "tags": [
+    "run",
+    "forward",
+    "style:strutting"
+   ],
+   "pace_spm": null,
+   "speed_mps": null,
+   "fps": 60,
+   "frames": 5352,
+   "skeleton": "100style-bvh",
+   "sha256": "b50f45ae52da6977bc5909b32cdfb8fc3dc81683f7ff5311d5b95b6f8806d96a",
+   "measured_by": "not measured (added 2026-12-02 for locomotion sets; per-stride cadence is in loco_compose logs)"
+  },
+  {
+   "id": "100style.strutting_id",
+   "dataset": "100style",
+   "file": "100STYLE/Strutting/Strutting_ID.bvh",
+   "source_url": "https://zenodo.org/records/8127870",
+   "licence": "CC-BY-4.0",
+   "credit": "100STYLE dataset – Ian Mason (CC BY 4.0)",
+   "tags": [
+    "idle",
+    "standing",
+    "style:strutting"
+   ],
+   "pace_spm": null,
+   "speed_mps": null,
+   "fps": 60,
+   "frames": 1999,
+   "skeleton": "100style-bvh",
+   "sha256": "a98391a24acf795cd37310fe5b38af88c3be0ff34bc5e087a29611c68ba45d76",
+   "measured_by": "not measured (added 2026-12-02 for locomotion sets; per-stride cadence is in loco_compose logs)"
+  },
+  {
+   "id": "100style.swingshoulders_fr",
+   "dataset": "100style",
+   "file": "100STYLE/SwingShoulders/SwingShoulders_FR.bvh",
+   "source_url": "https://zenodo.org/records/8127870",
+   "licence": "CC-BY-4.0",
+   "credit": "100STYLE dataset – Ian Mason (CC BY 4.0)",
+   "tags": [
+    "run",
+    "forward",
+    "style:swingshoulders"
+   ],
+   "pace_spm": null,
+   "speed_mps": null,
+   "fps": 60,
+   "frames": 4533,
+   "skeleton": "100style-bvh",
+   "sha256": "c2a818f7374b17fb3d0857faa2f911a2ecebfe9bf416c6e082bcfb2760b3a5ee",
+   "measured_by": "not measured (added 2026-12-02 for locomotion sets; per-stride cadence is in loco_compose logs)"
+  },
+  {
+   "id": "100style.swingshoulders_fw",
+   "dataset": "100style",
+   "file": "100STYLE/SwingShoulders/SwingShoulders_FW.bvh",
+   "source_url": "https://zenodo.org/records/8127870",
+   "licence": "CC-BY-4.0",
+   "credit": "100STYLE dataset – Ian Mason (CC BY 4.0)",
+   "tags": [
+    "walk",
+    "forward",
+    "style:swingshoulders"
+   ],
+   "pace_spm": null,
+   "speed_mps": null,
+   "fps": 60,
+   "frames": 7995,
+   "skeleton": "100style-bvh",
+   "sha256": "94aa6716016726e7a159e122d1af5e474d3fe956a8d0680135f677a83b48b4c8",
+   "measured_by": "not measured (added 2026-12-02 for locomotion sets; per-stride cadence is in loco_compose logs)"
+  },
+  {
+   "id": "100style.swingshoulders_id",
+   "dataset": "100style",
+   "file": "100STYLE/SwingShoulders/SwingShoulders_ID.bvh",
+   "source_url": "https://zenodo.org/records/8127870",
+   "licence": "CC-BY-4.0",
+   "credit": "100STYLE dataset – Ian Mason (CC BY 4.0)",
+   "tags": [
+    "idle",
+    "standing",
+    "style:swingshoulders"
+   ],
+   "pace_spm": null,
+   "speed_mps": null,
+   "fps": 60,
+   "frames": 2494,
+   "skeleton": "100style-bvh",
+   "sha256": "96de23533708ae196f5173314ed9600b6b0d6c360a9e8b4719cfc50ee2b7ef6b",
+   "measured_by": "not measured (added 2026-12-02 for locomotion sets; per-stride cadence is in loco_compose logs)"
   }
  ]
 }

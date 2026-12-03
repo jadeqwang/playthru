@@ -176,7 +176,9 @@ def char_dir(C, b, child):
 def load_take(path):
     T = json.load(open(path)); P = np.array(T['P'], float); Q = np.array(T['Q'], float); RS = np.array(T['rest'], float)
     cR = np.array(T['contact']['R']['flag'], float); cL = np.array(T['contact']['L']['flag'], float)
-    return T, P, Q, RS, {'R': cR, 'L': cL}
+    CT = {'R': cR, 'L': cL}
+    if T.get('ground_track'): CT['gL'] = np.array(T['ground_track']['L'], float); CT['gR'] = np.array(T['ground_track']['R'], float)   # per-foot sole level (m)
+    return T, P, Q, RS, CT
 def sample_take(P, Q, CT, fps, taus):
     N = len(P); f = np.clip(np.asarray(taus) * fps, 0, N - 1); i = np.minimum(N - 2, np.floor(f).astype(int)); a = (f - i)
     Ps = P[i] * (1 - a)[:, None, None] + P[i + 1] * a[:, None, None]
@@ -225,13 +227,23 @@ def solve(C, P, Q, RS, CT, fps, args, ground, align_yaw, jump_plan=None):
     Lchar = np.mean([l1[s] + l2[s] for s in 'LR']); Lsm = np.mean([np.linalg.norm(sd(s + '_Hip', s + '_Knee')) + np.linalg.norm(sd(s + '_Knee', s + '_Ankle')) for s in 'LR'])
     sc = Lchar / Lsm
     a_c = np.mean([C.pos(S_ + 'Foot')[1] for S_, _ in SIDES]) - ground
-    cont_ank = np.concatenate([P[CT[s] > 0.5, SMPL[s + '_Ankle'], 1] for s in 'LR']); a_s = float(np.percentile(cont_ank, 20)) if len(cont_ank) else float(P[:, 7, 1].min())
+    # --place world with a take ground track (per-foot sole level per frame, e.g. a deck / slope / step): heights scale about the LOCAL
+    # ground (body: both feet's ground, smoothed), each foot's planted height follows its own ground; else one flat ground
+    gw = getattr(args, 'place', 'clip') == 'world' and 'gL' in CT
+    gS = {s: (np.asarray(CT['g' + s], float) if gw else np.zeros(F)) for s in 'LR'}
+    gB = np.zeros(F)
+    if gw:
+        sg = max(1.0, 0.08 * fps); R_ = int(3 * sg) + 1; kk = np.exp(-0.5 * (np.arange(-R_, R_ + 1) / sg) ** 2); kk /= kk.sum()
+        gB = np.convolve(np.pad(0.5 * (gS['L'] + gS['R']), R_, mode='edge'), kk, mode='valid')
+    cont_ank = np.concatenate([P[CT[s] > 0.5, SMPL[s + '_Ankle'], 1] - gS[s][CT[s] > 0.5] for s in 'LR']); a_s = float(np.percentile(cont_ank, 20)) if len(cont_ank) else float(P[:, 7, 1].min())
     hm_s = 0.5 * (P[:, SMPL['L_Hip']] + P[:, SMPL['R_Hip']]); x0 = hm_s[0, [0, 2]].copy(); sxz = sc
     if getattr(args, 'place', 'clip') == 'world':   # take already in the target world: keep x/z, base heights on the world ground
         x0 = np.zeros(2); sxz = 1.0
         ground = args.world_ground if args.world_ground is not None else a_s - a_c
     def tmap(X):
-        X = np.array(X, float); Y = X.copy(); Y[..., 0] = sxz * (X[..., 0] - x0[0]); Y[..., 2] = sxz * (X[..., 2] - x0[1]); Y[..., 1] = ground + a_c + sc * (X[..., 1] - a_s); return Y
+        X = np.array(X, float); Y = X.copy(); Y[..., 0] = sxz * (X[..., 0] - x0[0]); Y[..., 2] = sxz * (X[..., 2] - x0[1])
+        g = gB.reshape((-1,) + (1,) * (X.ndim - 2)) if X.ndim >= 2 else gB
+        Y[..., 1] = ground + g + a_c + sc * (X[..., 1] - g - a_s); return Y
     hm = tmap(hm_s); jd = np.zeros_like(hm)
     if jump_plan is not None: hn = jump_plan(hm); jd = hn - hm; hm = hn   # airborne feet move with the re-planned hips
     hm0 = 0.5 * (C.pos('LeftUpLeg') + C.pos('RightUpLeg'))
@@ -245,11 +257,11 @@ def solve(C, P, Q, RS, CT, fps, args, ground, align_yaw, jump_plan=None):
     p = fk(ph, Rw)
     W = {s: smooth_flag(CT[s], fps) for s in 'LR'}
     if args.noflat: W = {s: np.zeros(F) for s in 'LR'}
-    info = {'scale': sc, 'place': getattr(args, 'place', 'clip'), 'a_c': a_c, 'a_s': a_s, 'ground': ground, 'Lchar': Lchar, 'Lsmpl': Lsm, 'align_yaw_deg': math.degrees(align_yaw), 'x0': x0.tolist()}
+    info = {'scale': sc, 'place': getattr(args, 'place', 'clip'), 'ground_track': bool(gw), 'a_c': a_c, 'a_s': a_s, 'ground': ground, 'Lchar': Lchar, 'Lsmpl': Lsm, 'align_yaw_deg': math.degrees(align_yaw), 'x0': x0.tolist()}
     if not args.noik:
         tgt = {}
         for S_, s in SIDES:
-            A = tmap(P[:, SMPL[s + '_Ankle']]) + jd * (1 - W[s])[:, None]; flat_y = ground + a_c
+            A = tmap(P[:, SMPL[s + '_Ankle']]) + jd * (1 - W[s])[:, None]; flat_y = ground + gS[s] + a_c
             A[:, 1] = A[:, 1] * (1 - W[s]) + flat_y * W[s]; A[:, 1] = np.maximum(A[:, 1], flat_y - 0.005)
             # foot locks: each planted run pins the ankle (xz) at the run's mean take position (the takes slide ~30 cm/s in contact)
             fl = np.asarray(CT[s]) > 0.5; runs = []; i = 0
@@ -262,7 +274,7 @@ def solve(C, P, Q, RS, CT, fps, args, ground, align_yaw, jump_plan=None):
             if runs:
                 mids = np.array([(a + b) / 2 for a, b in runs]); locks = [A[a:b + 1, [0, 2]].mean(0) for a, b in runs]
                 for k in np.nonzero(W[s] > 0)[0]:
-                    r = int(np.argmin(np.abs(mids - k) - 1e3 * np.array([a <= k <= b for a, b in runs])))
+                    r = int(np.argmin([max(a - k, 0, k - b) for a, b in runs]))   # the run this frame belongs to / ramps from (nearest by interval, not by midpoint: a long run's mid is far)
                     A[k, [0, 2]] = A[k, [0, 2]] * (1 - W[s][k]) + locks[r] * W[s][k]
             tgt[s] = A
         # hips drop where a leg cannot reach (never stretch)
@@ -270,7 +282,7 @@ def solve(C, P, Q, RS, CT, fps, args, ground, align_yaw, jump_plan=None):
         for S_, s in SIDES:
             Lmax = args.reach * (l1[s] + l2[s]); r = tgt[s] - p[S_ + 'UpLeg']; rxz2 = np.minimum(r[:, 0] ** 2 + r[:, 2] ** 2, Lmax ** 2 * 0.999)
             d = -np.sqrt(Lmax ** 2 - rxz2) - r[:, 1]; need = np.maximum(need, np.where(np.linalg.norm(r, axis=1) > Lmax, d, 0))
-        drop = max_env_smooth(need, fps); info['hips_drop_max_cm'] = float(drop.max() * 100); info['hips_drop_frames'] = int((drop > 0.005).sum())
+        drop = max_env_smooth(need, fps); info['hips_drop_max_cm'] = float(drop.max() * 100); info['hips_drop_frames'] = int((drop > 0.005).sum()); info['hips_drop_worst_frame'] = int(np.argmax(drop))
         ph = ph - drop[:, None] * up[None]; p = fk(ph, Rw)
         fwd0 = np.array([0, 0, 1.0])
         for S_, s in SIDES:
