@@ -24,9 +24,11 @@ SCRIPT (playthru-mm-script-v1):
      {"name": "arrive", "from": 85.6, "to": 87.3, "profile": [[85.6, 1.2], [86.3, 1.2], [86.8, 0.0], [87.3, 0.0]],
       "still_after": 86.9, "heading_deg": 0, "pick": 0},
      {"name": "start", "from": 87.2, "to": 88.3, "profile": [[87.2, 0], [87.8, 0], [88.1, 2.2], [88.3, 2.4]],
-      "turn_deg": -40, "heading_deg": -40, "exclude_src": []}]}
+      "turn_deg": -40, "heading_deg": -40, "exclude_src": [], "only_src": ["Neutral_FR"], "rates": [0.9, 1.1]}]}
   profile = [song_t, speed m/s] knots (linear); heading_deg = travel yaw of the segment's moving part (0 = +Z, atan2(x, z));
   turn_deg = wanted change of facing inside the window (e.g. a turning start); pick = rank of the result to use (default 0);
+  only_src = source file name prefixes this segment may use (a character's set can mix styles per state: e.g. a hands-in-pockets
+  walk and a plain run); rates = per-segment play-rate band (default: the script's);
   segments must overlap by >= 0.15 s: the junction frame is searched inside the overlap (lowest feet + pose mismatch).
 """
 import sys, os, json, argparse, numpy as np
@@ -82,8 +84,10 @@ def search(db, seg, rates, top=5, w_rate=2.0, w_turn=0.6, w_face=0.8, step=2, pr
     # pose continuity (motion matching's pose term): the candidate's pose at the overlap reference time vs the previous part's pose
     t_ref = None if prev is None else float(seg.get('match_at', min(prev['song'][-1], ta + 0.1)))
     pf = None if prev is None else feats(prev['P'][[int(round((t_ref - prev['song'][0]) * (len(prev['song']) - 1) / (prev['song'][-1] - prev['song'][0])))]])[0]
+    only = seg.get('only_src'); rates = seg.get('rates', rates)
     for di, d in enumerate(db):
         fps = d['fps']; F = len(d['sp']); excl = seg.get('exclude_src', [])
+        if only and not any(d['name'].startswith(o) for o in only): continue   # e.g. a style per state: walk from one style, run from another
         for r in np.arange(rates[0], rates[1] + 1e-9, 0.05):
             off = (ts - ta) * r * fps; span = int(np.ceil(off[-1])) + 1
             lo, hi = d.get('valid', (0, F - 1))

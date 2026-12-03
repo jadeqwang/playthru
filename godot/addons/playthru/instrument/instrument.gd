@@ -209,14 +209,20 @@ func _solve_place() -> void:
 	var need = []; var front = []; var back = []; var halfw = []
 	var R = solve_range()
 	var n_poses = int(cfg.get("solve_poses", 14))
-	for k in n_poses:
-		C.eval_anim(R.x + (R.y - R.x) * k / max(n_poses - 1, 1))
+	# (place_solve_times) optional extra song times for the PLAYING placement only (e.g. a short window where the instrument is played,
+	# outside solve_range); the carry and elbow-hinge solves keep solve_range
+	var times = []
+	for k in n_poses: times.append(R.x + (R.y - R.x) * k / max(n_poses - 1, 1))
+	for x in cfg.get("place_solve_times", []): times.append(float(C._ref(x)))
+	for ti in times.size():
+		var tk: float = times[ti]
+		C.eval_anim(tk)
 		var Ti = C.torso_frame().affine_inverse()
 		var s2y = (Ti * C.gp(bidx["Spine2"]).origin).y
 		var zs = []
 		for p in _Skin.skin(skel, S):
 			var q = Ti * p
-			if abs(q.y - s2y) < 0.05:
+			if abs(q.y - s2y) < 0.05 and ti < n_poses:   # torso dims (the carry's back plane) from solve_range only
 				front.append(q.z); back.append(q.z); halfw.append(abs(q.x))
 			var l = g_rot.transposed() * (q - o0)
 			var ex = (l.x - float(B["cx"])) / float(B["a"]); var ey = l.y / float(B["b"])

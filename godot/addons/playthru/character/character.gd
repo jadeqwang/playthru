@@ -346,12 +346,26 @@ func _place_root() -> void:
 func _ankle_ref() -> void:
 	if not (bidx.has("LeftFoot") and bidx.has("RightFoot")): return
 	var miny = 1e9
+	var rr = _ref_range()
 	for k in 200:
-		var tk = clip_range.x + (clip_range.y - clip_range.x) * k / 199.0
+		var tk = rr.x + (rr.y - rr.x) * k / 199.0
 		eval_anim(tk)
 		for s in ["Left", "Right"]: miny = min(miny, skel.get_bone_global_pose(bidx[s + "Foot"]).origin.y - (gnd(s, tk) - ground))
 	rest_ankle_y = miny
 	planted_ankle_y = miny
+
+# (ref_range) feet_ik.ref_range [t0, t1]: the song range the ankle references above are measured over (default the clip range), so
+# appending a later segment cannot move the feet of the earlier ones
+func _ref_range() -> Vector2:
+	# an end given as "end_before:<segment id>" = the clip end of the segment listed before that one (the range a build without it had)
+	var r = cfg.get("feet_ik", {}).get("ref_range", null)
+	if not (r is Array): return clip_range
+	var e = r[1]
+	if e is String and e.begins_with("end_before:"):
+		var sid = e.substr(11); e = clip_range.y
+		for i in range(1, segs.size()):
+			if segs[i]["id"] == sid: e = segs[i - 1]["t0"] + segs[i - 1]["len"]; break
+	return Vector2(max(float(_ref(r[0])), clip_range.x), min(float(_ref(e)), clip_range.y))
 
 # feet_ik.blend: planted ankle height = median over the contact windows of each window's lowest ankle (the clip-wide minimum can
 # be a crouch / landing frame, which sinks the soles and over-stretches the legs)
@@ -361,7 +375,7 @@ func _planted_ref() -> void:
 	var lows = []
 	for s in ["Left", "Right"]:
 		for c in C.get("left" if s == "Left" else "right", []):
-			var c0 = max(float(c[0]), tA + fade_s); var c1 = min(float(c[1]), clip_range.y)
+			var c0 = max(float(c[0]), tA + fade_s); var c1 = min(float(c[1]), _ref_range().y)
 			if c1 - c0 < 0.05: continue
 			var lo = 1e9
 			for k in 13:
@@ -567,6 +581,10 @@ func next_contact(side: String, t: float) -> float:
 func _foot_blend(s: String, L: Dictionary, t: float, clip_tgt: Vector3, planted: bool, gl: float) -> Vector3:
 	var o: Vector3
 	var prev: Vector3 = L["out"] if L["has_out"] else clip_tgt
+	if L["has_out"] and prev.distance_to(clip_tgt) > float(fb.get("teleport_m", 0.35)):
+		# (teleport) the clip jumped (a hard cut / room change between motion segments): start fresh from the clip, never ease the
+		# foot over from where it was in the previous place (a 0.1 s slide / sink across the cut)
+		prev = clip_tgt; L["locked"] = false; L["rel_off"] = Vector3.ZERO; L["t_rel"] = t - 1.0; L["rel_s"] = 0.1
 	if planted:
 		if not L["locked"]:
 			L["locked"] = true; L["t_eng"] = t; L["eng_y"] = prev.y
