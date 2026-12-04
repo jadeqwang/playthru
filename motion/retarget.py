@@ -15,7 +15,9 @@
 #   take's, scaled by s = character leg length / SMPL leg length (height above ground re-based on ankle height).
 #   Legs: analytic two-bone IK (pole = FK knee, so knees bend the way the mocap bends them) to the scaled ankle targets; reach clamped by
 #   lowering the hips (smoothed), never by stretching (--reach = fraction of full leg length allowed). Contacts (take flags, smoothed
-#   ramps): ankle at the character's flat-foot height, foot + toe yaw-only (flat), planted runs locked in place. The animation is written
+#   ramps; flags cleaned by hysteresis, clean_flags): ankle at the character's flat-foot height, foot + toe yaw-only (flat), planted runs
+#   locked in place. Flattening (orientation + ankle height) is gated by flat_gate: only feet the actor has within ~15-35 deg of flat are
+#   flattened (a heel-up squat or a kicked-back foot keeps its mocap pitch; forcing it flat on flickering contacts made the foot flutter). The animation is written
 #   straight into the character glb's own node frames (copy of the glb + one animation: rotation on every mapped bone, translation on
 #   Hips only), so an engine can play it on the character glb itself (same node paths).
 #   --song: bake in song time over the timemap's song_range (t=0 <-> song_range[0]); --jump (or timemap "jump_plan": true): re-plan the
@@ -35,6 +37,8 @@ def parse():
     ap.add_argument('--calib', default=None, help='JSON overriding the character glb\'s extras.playthru_retarget calibration, e.g. '
                     '\'{"torso_base": "hipmid", "rest_pitch_deg": {"Neck": 5}}\' (see solve())')
     ap.add_argument('--noflat', action='store_true'); ap.add_argument('--noik', action='store_true')
+    ap.add_argument('--flat_legacy', action='store_true', help='pre-2026-12 flat-foot behaviour: raw contact flags (no hysteresis) and '
+                    'flatten every contact frame whatever the mocap foot pitch (caused foot flutter in squats / kicks)')
     ap.add_argument('--jump', action='store_true', help='ballistic re-plan of airborne runs (also on when the timemap says jump_plan: true)')
     ap.add_argument('--nojump', action='store_true', help='never re-plan jumps, even if the timemap asks')
     ap.add_argument('--reach', type=float, default=0.995, help='max leg reach as a fraction of full length before the hips drop')
@@ -195,6 +199,32 @@ def smooth_flag(c, fps, ramp=0.06):
     """0/1 contact flags -> smooth weight (box blur ~ramp s each side, then smoothstep)"""
     r = max(1, int(round(ramp * fps))); k = np.ones(2 * r + 1) / (2 * r + 1)
     x = np.convolve(np.pad(c, r, mode='edge'), k, mode='valid'); x = np.clip((x - 0.25) / 0.5, 0, 1); return x * x * (3 - 2 * x)
+def clean_flags(c, fps, min_gap=0.1, min_on=0.1):
+    """contact flag hysteresis: fill off-gaps shorter than min_gap s, then drop on-runs shorter than min_on s (flicker in squats and
+    slow shuffles otherwise toggles the flat-foot blend on and off = the foot flaps)"""
+    c = (np.asarray(c, float) > 0.5).astype(float); F = len(c)
+    def runs(v, val):
+        out = []; i = 0
+        while i < F:
+            if v[i] == val:
+                j = i
+                while j + 1 < F and v[j + 1] == val: j += 1
+                out.append((i, j)); i = j
+            i += 1
+        return out
+    for a, b in runs(c, 0.0):
+        if a > 0 and b < F - 1 and (b - a + 1) / fps < min_gap: c[a:b + 1] = 1.0
+    for a, b in runs(c, 1.0):
+        if (b - a + 1) / fps < min_on: c[a:b + 1] = 0.0
+    return c
+def flat_gate(R_now, R_flat, fps, full_deg=15.0, zero_deg=35.0, sig=0.05):
+    """how much a contact may flatten the foot: 1 where the mocap foot is already within full_deg of flat, 0 beyond zero_deg (heel up
+    on the toes in a squat, foot pointing down in a kick: the actor's foot is deliberately NOT flat; flattening it there snaps it flat and
+    back = flutter), time-smoothed (Gaussian sig s) so the gate itself never pops"""
+    D = np.swapaxes(R_now, 1, 2) @ R_flat; ang = np.degrees(np.arccos(np.clip((np.trace(D, axis1=1, axis2=2) - 1) / 2, -1, 1)))
+    x = np.clip((zero_deg - ang) / (zero_deg - full_deg), 0, 1); g = x * x * (3 - 2 * x)
+    s = max(0.5, sig * fps); R_ = int(3 * s) + 1; k = np.exp(-0.5 * (np.arange(-R_, R_ + 1) / s) ** 2); k /= k.sum()
+    return np.convolve(np.pad(g, R_, mode='edge'), k, mode='valid')
 def max_env_smooth(x, fps, win=0.12, sig=0.06):
     r = max(1, int(round(win * fps))); y = np.array([x[max(0, i - r): i + r + 1].max() for i in range(len(x))])
     s = max(0.5, sig * fps); R = int(3 * s) + 1; g = np.exp(-0.5 * (np.arange(-R, R + 1) / s) ** 2); g /= g.sum()
@@ -273,14 +303,27 @@ def solve(C, P, Q, RS, CT, fps, args, ground, align_yaw, jump_plan=None):
             p[nm] = p[pn] + np.einsum('fij,j->fi', Rw[pn] @ C.R0[pn].T[None], C.p0[nm] - C.p0[pn])
         return p
     p = fk(ph, Rw)
-    W = {s: smooth_flag(CT[s], fps) for s in 'LR'}
+    legacy = getattr(args, 'flat_legacy', False)
+    W = {s: smooth_flag(CT[s] if legacy else clean_flags(CT[s], fps), fps) for s in 'LR'}
     if args.noflat: W = {s: np.zeros(F) for s in 'LR'}
+    # flat-foot weight (orientation + ankle height pull) = contact weight x flat_gate (only feet the actor actually has ~flat);
+    # the xz foot LOCK keeps the plain contact weight W
+    WF = dict(W)
+    if not legacy and not args.noflat:
+        for S_, s in SIDES:
+            b = S_ + 'Foot'
+            if b not in Rw: continue
+            d0 = char_dir(C, b, M[b][2]); d0h = d0.copy(); d0h[1] = 0
+            if np.linalg.norm(d0h) < 1e-6: continue
+            cur = np.einsum('fij,j->fi', Rw[b] @ C.R0[b].T[None], d0); cur[:, 1] = 0
+            psi = np.arctan2(cur[:, 0], cur[:, 2]) - math.atan2(d0h[0], d0h[2])
+            WF[s] = W[s] * flat_gate(Rw[b] @ C.R0[b].T[None], roty(psi), fps)
     info = {'calib': cal, 'scale': sc, 'place': getattr(args, 'place', 'clip'), 'ground_track': bool(gw), 'a_c': a_c, 'a_s': a_s, 'ground': ground, 'Lchar': Lchar, 'Lsmpl': Lsm, 'align_yaw_deg': math.degrees(align_yaw), 'x0': x0.tolist()}
     if not args.noik:
         tgt = {}
         for S_, s in SIDES:
             A = tmap(P[:, SMPL[s + '_Ankle']]) + jd * (1 - W[s])[:, None]; flat_y = ground + gS[s] + a_c
-            A[:, 1] = A[:, 1] * (1 - W[s]) + flat_y * W[s]; A[:, 1] = np.maximum(A[:, 1], flat_y - 0.005)
+            A[:, 1] = A[:, 1] * (1 - WF[s]) + flat_y * WF[s]; A[:, 1] = np.maximum(A[:, 1], flat_y - 0.005)
             # foot locks: each planted run pins the ankle (xz) at the run's mean take position (the takes slide ~30 cm/s in contact)
             fl = np.asarray(CT[s]) > 0.5; runs = []; i = 0
             while i < F:
@@ -321,7 +364,7 @@ def solve(C, P, Q, RS, CT, fps, args, ground, align_yaw, jump_plan=None):
                 cur = np.einsum('fij,j->fi', Rw[b] @ C.R0[b].T[None], d0); cur[:, 1] = 0
                 psi = np.arctan2(cur[:, 0], cur[:, 2]) - math.atan2(d0h[0], d0h[2])
                 Rflat = roty(psi) @ C.R0[b][None]
-                Rw[b] = slerp_m(Rw[b], Rflat, W[s])
+                Rw[b] = slerp_m(Rw[b], Rflat, WF[s])
             # descendants of the leg that are unmapped follow rigidly
         for i in C.order:
             nm = C.name[i]

@@ -30,6 +30,8 @@ Needs Python >= 3.10, numpy, scipy. Checks of one 5 s, 3-character, 120 Hz dump 
 A project adds its own check by listing a .py file in `qa.plugins` (same API). Every glitch a reviewer spots should become a
 check (or a threshold) here once, calibrated on real reference.
 
+Foot orientation on mocap TAKES (before anything is rendered): `tools/foot_orient.py TAKE.take.json[:t0:t1] ... [--char C.glb] [--profile planted|dance]` measures, on the source take and on the same take retargeted onto a character (motion/retarget.py, no Blender): foot SPLAY vs the pelvis heading, the outward SWING of a low foot within 1 s ("feet turn out like a butterfly stretch"), FLUTTER = repeated kinks of the foot frame within 0.34 s ("feet flutter like tissue paper"), and the foot vs bent-knee TWIST. Exit 1 on any FAIL; thresholds `foot_orient` in thresholds.json (library `playthru_qa/footorient.py`, self-test `tests/test_footorient.py`). Use it to reject takes before fitting them into a scene.
+
 Tools (`qa/tools/`): `verdict_diff.py` (verdicts / values of two result JSONs), `arm_report.py` (arm posture table for players),
 `fret_report.py` (before / after table), `feet_calib.py` + `footslide.py` (feet logic on real mocap clips, for calibration),
 `python -m playthru_qa.gaitlib` (gait metrics on .npz clips).

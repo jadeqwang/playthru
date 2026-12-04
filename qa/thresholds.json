@@ -1,126 +1,603 @@
 {
  "format": "playthru-qa-thresholds-v1",
  "_doc": "ONE calibrated threshold file for every QA plugin. Pairs are [WARN, FAIL] (higher = worse unless the key says *_min*). Projects override single values in their playthru.project.json under qa.thresholds (same nesting). Each section says what it was calibrated on; 'debt' lists known calibration problems.",
-
  "core": {
   "_calibration": "first production, 2026-11-26: three cast members walking/dancing with guitars, engine + Godot dumps at 120 Hz; pops/gravity validated on known glitch takes (pelvis pops 13-17 cm found, physics jump g 9.75).",
-  "nan_samples": [1, 1],
-  "bone_len_change": [0.03, 0.08],
-  "detached_pts": [5, 20],
-  "detached_m": 0.10,
-  "skin_stretch_m": [0.04, 0.08],
-  "stray_skin_cluster_m": [0.04, 0.07],
-  "self_pen_m": [0.03, 0.06],
-  "char_pen_m": [0.02, 0.05],
-  "hand_prop_pen_m": [0.015, 0.03],
-  "prop_body_pen_m": [0.04, 0.08],
-  "prop_other_pen_m": [0.02, 0.05],
-  "foot_slide_cm": [2.0, 5.0],
-  "foot_slide_speed_cms": [5.0, 10.0],
-  "foot_hover_m": [0.02, 0.04],
-  "foot_sink_m": [0.02, 0.04],
-  "pop_hips_m": [0.02, 0.04],
-  "pop_limb_m": [0.04, 0.08],
-  "hips_acc_mps2": [50.0, 100.0],
-  "gravity_rel": [0.15, 0.35],
-  "elbow_flex_deg": [150.0, 165.0],
-  "elbow_back_deg": [135.0, 160.0],
-  "knee_flex_deg": [155.0, 170.0],
-  "knee_hyper_deg": [5.0, 12.0],
-  "wrist_deg": [80.0, 100.0],
-  "neck_deg": [60.0, 80.0],
-  "spine_bend_deg": [50.0, 75.0],
-  "spine_twist_deg": [60.0, 80.0]
+  "nan_samples": [
+   1,
+   1
+  ],
+  "bone_len_change": [
+   0.03,
+   0.08
+  ],
+  "detached_pts": [
+   5,
+   20
+  ],
+  "detached_m": 0.1,
+  "skin_stretch_m": [
+   0.04,
+   0.08
+  ],
+  "stray_skin_cluster_m": [
+   0.04,
+   0.07
+  ],
+  "self_pen_m": [
+   0.03,
+   0.06
+  ],
+  "char_pen_m": [
+   0.02,
+   0.05
+  ],
+  "hand_prop_pen_m": [
+   0.015,
+   0.03
+  ],
+  "prop_body_pen_m": [
+   0.04,
+   0.08
+  ],
+  "prop_other_pen_m": [
+   0.02,
+   0.05
+  ],
+  "foot_slide_cm": [
+   2.0,
+   5.0
+  ],
+  "foot_slide_speed_cms": [
+   5.0,
+   10.0
+  ],
+  "foot_hover_m": [
+   0.02,
+   0.04
+  ],
+  "foot_sink_m": [
+   0.02,
+   0.04
+  ],
+  "pop_hips_m": [
+   0.02,
+   0.04
+  ],
+  "pop_limb_m": [
+   0.04,
+   0.08
+  ],
+  "hips_acc_mps2": [
+   50.0,
+   100.0
+  ],
+  "gravity_rel": [
+   0.15,
+   0.35
+  ],
+  "elbow_flex_deg": [
+   150.0,
+   165.0
+  ],
+  "elbow_back_deg": [
+   135.0,
+   160.0
+  ],
+  "knee_flex_deg": [
+   155.0,
+   170.0
+  ],
+  "knee_hyper_deg": [
+   5.0,
+   12.0
+  ],
+  "wrist_deg": [
+   80.0,
+   100.0
+  ],
+  "neck_deg": [
+   60.0,
+   80.0
+  ],
+  "spine_bend_deg": [
+   50.0,
+   75.0
+  ],
+  "spine_twist_deg": [
+   60.0,
+   80.0
+  ]
  },
  "params": {
   "_doc": "detector parameters (not pass/fail limits) of the core checks; changing them changes what is measured.",
   "gravity": 9.81,
   "core_radius_frac": 0.7,
-  "legit_acc_mps2": {"hips": 30.0, "limb": 150.0},
+  "legit_acc_mps2": {
+   "hips": 30.0,
+   "limb": 150.0
+  },
   "cut_jump_m": 0.5,
   "cut_blank_s": 0.03333333333333333,
-  "feet": {"contact_sole_m": 0.025, "contact_speed_mps": 0.5, "min_contact_s": 0.1, "trim_s": 0.02, "stationary_speed_mps": 0.1,
-           "min_stationary_s": 0.15, "hover_max_m": 0.12},
-  "airborne": {"loose_sole_m": 0.04, "tight_sole_m": 0.07, "min_loose_s": 0.1, "min_tight_s": 0.12},
-  "skin": {"chroma_tol": 0.07, "cluster_link_m": 0.05, "cluster_min_pts": 6, "neckline_ok_m": 0.06, "flush_protrusion_m": 0.03,
-           "covered_frac": 0.8, "arm_cover_m": 0.03, "prop_trim_frac": 0.25, "prop_trim_len_m": 0.25},
+  "feet": {
+   "contact_sole_m": 0.025,
+   "contact_speed_mps": 0.5,
+   "min_contact_s": 0.1,
+   "trim_s": 0.02,
+   "stationary_speed_mps": 0.1,
+   "min_stationary_s": 0.15,
+   "hover_max_m": 0.12
+  },
+  "airborne": {
+   "loose_sole_m": 0.04,
+   "tight_sole_m": 0.07,
+   "min_loose_s": 0.1,
+   "min_tight_s": 0.12
+  },
+  "skin": {
+   "chroma_tol": 0.07,
+   "cluster_link_m": 0.05,
+   "cluster_min_pts": 6,
+   "neckline_ok_m": 0.06,
+   "flush_protrusion_m": 0.03,
+   "covered_frac": 0.8,
+   "arm_cover_m": 0.03,
+   "prop_trim_frac": 0.25,
+   "prop_trim_len_m": 0.25
+  },
   "pair_grid_hz": 60.0
  },
  "debt": {
   "feet_heel_toe_roll": "c feet slide integrates min(heel, toe) horizontal speed over a contact; a real heel-strike + toe roll is counted as slide. Calibration (qa/tools/feet_calib.py on CMU + 100STYLE walks): REAL walks score median 4.6-5.0 cm, worst 5.5-6.6 cm per contact = WARN/FAIL with these thresholds. Fix (not done): a heel-phase / toe-phase aware pivot (see qa/tools/footslide.py: drift within each phase separately), then recalibrate foot_slide_cm on the real walks. Until then treat foot_slide WARN/FAIL on real-mocap walks as suspect; flat-footed planted (locked) feet score 0-1.7 cm.",
   "gait_knee_at_heel_strike": "gait.knee_hs real range 2-16 deg (CMU, 100STYLE); retargeted real walks reach 18-21 because the retarget flattens the foot during heel-down contact."
  },
-
  "guitar": {
   "_calibration": "first production 2026-11-27, two guitarists (solid-body + acoustic), dumps with extra.hand + guitar frame points; strap rows from the strap fix (engine exact gaps).",
-  "fret_gap_m": [0.04, 0.08],
-  "fret_palm_deg": [60.0, 90.0],
-  "strum_gap_m": [0.05, 0.10],
-  "strum_palm_deg": [70.0, 100.0],
-  "pen_m": [0.015, 0.03],
-  "straight_samples": [1, 12],
-  "torso_pen_m": [0.02, 0.04],
-  "torso_gap_m": [0.05, 0.10],
-  "finger_curl_min_deg": [20.0, 8.0],
-  "strap_shoulder_gap_m": [0.010, 0.020],
-  "strap_rest_gap_m": [0.010, 0.020],
-  "strap_pen_m": [0.004, 0.010],
-  "strap_jitter_ms2": [15.0, 30.0],
-  "strap_vel_ms": [0.35, 0.7],
+  "fret_gap_m": [
+   0.04,
+   0.08
+  ],
+  "fret_palm_deg": [
+   60.0,
+   90.0
+  ],
+  "strum_gap_m": [
+   0.05,
+   0.1
+  ],
+  "strum_palm_deg": [
+   70.0,
+   100.0
+  ],
+  "pen_m": [
+   0.015,
+   0.03
+  ],
+  "straight_samples": [
+   1,
+   12
+  ],
+  "torso_pen_m": [
+   0.02,
+   0.04
+  ],
+  "torso_gap_m": [
+   0.05,
+   0.1
+  ],
+  "finger_curl_min_deg": [
+   20.0,
+   8.0
+  ],
+  "strap_shoulder_gap_m": [
+   0.01,
+   0.02
+  ],
+  "strap_rest_gap_m": [
+   0.01,
+   0.02
+  ],
+  "strap_pen_m": [
+   0.004,
+   0.01
+  ],
+  "strap_jitter_ms2": [
+   15.0,
+   30.0
+  ],
+  "strap_vel_ms": [
+   0.35,
+   0.7
+  ],
   "straight_flex_deg": 10.0,
   "straight_reach": 0.985
  },
  "arm_ergonomics": {
   "_calibration": "8 CC-BY real guitarists (GVHMR + MediaPipe on footage): pooled medians strumming arm elev 41, abd 33, flex 8, elbow 79-98, wrist_ext +5..+12, elbow 12-23 cm outside the shoulder; fretting elbow 95, wrist -1. relax = OK range for the median; strain = band whose violation fraction drives WARN/FAIL.",
-  "relax": {"Right": {"elev": [25, 55], "abd": [15, 50], "flex": [-10, 36], "elbow": [70, 115], "wrist_ext": [-20, 35], "wrist_dev": [-30, 20], "el_out_sh": [0.0, 0.25]},
-            "Left":  {"elev": [10, 50], "abd": [0, 45], "flex": [-15, 40], "elbow": [80, 125], "wrist_ext": [-30, 25], "wrist_dev": [-30, 25]}},
-  "strain": {"Right": {"elev": [10, 70], "abd": [-10, 65], "flex": [-25, 50], "elbow": [55, 140], "wrist_ext": [-35, 50], "wrist_dev": [-40, 30], "el_out_sh": [-0.05, 0.32]},
-             "Left":  {"elev": [0, 70], "abd": [-10, 60], "flex": [-30, 55], "elbow": [60, 145], "wrist_ext": [-45, 40], "wrist_dev": [-40, 35]}},
-  "mech": {"hand_y_amp_cm": [4.0, 20.0], "elbow_amp_deg": [4.0, 40.0], "wrist_amp_deg": [8.0, 80.0], "upper_elev_amp_deg": [0.0, 8.0],
-           "hand_period_cv": [0.0, 0.5], "hand_shape_corr": [0.0, 0.97], "hand_amp_cv": [0.04, 0.9], "fret_hand_frozen": [0.0, 0.5],
-           "strum_hand_frozen": [0.0, 0.3], "lag_wrist_vs_forearm_ms": null},
+  "relax": {
+   "Right": {
+    "elev": [
+     25,
+     55
+    ],
+    "abd": [
+     15,
+     50
+    ],
+    "flex": [
+     -10,
+     36
+    ],
+    "elbow": [
+     70,
+     115
+    ],
+    "wrist_ext": [
+     -20,
+     35
+    ],
+    "wrist_dev": [
+     -30,
+     20
+    ],
+    "el_out_sh": [
+     0.0,
+     0.25
+    ]
+   },
+   "Left": {
+    "elev": [
+     10,
+     50
+    ],
+    "abd": [
+     0,
+     45
+    ],
+    "flex": [
+     -15,
+     40
+    ],
+    "elbow": [
+     80,
+     125
+    ],
+    "wrist_ext": [
+     -30,
+     25
+    ],
+    "wrist_dev": [
+     -30,
+     25
+    ]
+   }
+  },
+  "strain": {
+   "Right": {
+    "elev": [
+     10,
+     70
+    ],
+    "abd": [
+     -10,
+     65
+    ],
+    "flex": [
+     -25,
+     50
+    ],
+    "elbow": [
+     55,
+     140
+    ],
+    "wrist_ext": [
+     -35,
+     50
+    ],
+    "wrist_dev": [
+     -40,
+     30
+    ],
+    "el_out_sh": [
+     -0.05,
+     0.32
+    ]
+   },
+   "Left": {
+    "elev": [
+     0,
+     70
+    ],
+    "abd": [
+     -10,
+     60
+    ],
+    "flex": [
+     -30,
+     55
+    ],
+    "elbow": [
+     60,
+     145
+    ],
+    "wrist_ext": [
+     -45,
+     40
+    ],
+    "wrist_dev": [
+     -40,
+     35
+    ]
+   }
+  },
+  "mech": {
+   "hand_y_amp_cm": [
+    4.0,
+    20.0
+   ],
+   "elbow_amp_deg": [
+    4.0,
+    40.0
+   ],
+   "wrist_amp_deg": [
+    8.0,
+    80.0
+   ],
+   "upper_elev_amp_deg": [
+    0.0,
+    8.0
+   ],
+   "hand_period_cv": [
+    0.0,
+    0.5
+   ],
+   "hand_shape_corr": [
+    0.0,
+    0.97
+   ],
+   "hand_amp_cv": [
+    0.04,
+    0.9
+   ],
+   "fret_hand_frozen": [
+    0.0,
+    0.5
+   ],
+   "strum_hand_frozen": [
+    0.0,
+    0.3
+   ],
+   "lag_wrist_vs_forearm_ms": null
+  },
   "_mech_doc": "mech = acceptable [lo, hi] for the strumming arm's motion; outside = WARN; null = reported only."
  },
  "mesh": {
   "_calibration": "first production rigged characters (image-to-3D + auto rig), 2026-11-26.",
-  "open_holes": [1, 3],
+  "open_holes": [
+   1,
+   3
+  ],
   "min_loop_cm": 1.0,
-  "flipped_edges": [1, 50],
-  "nonmanifold_edges": [1, 50],
-  "strand_edges": [20, 200],
+  "flipped_edges": [
+   1,
+   50
+  ],
+  "nonmanifold_edges": [
+   1,
+   50
+  ],
+  "strand_edges": [
+   20,
+   200
+  ],
   "strand_ratio": 3.0,
   "strand_grow_m": 0.03,
   "skin_samples": 30
  },
  "fret": {
   "_calibration": "held chord shapes solved against the fretboard geometry, 2026-11-28; wrist limits = arm_ergonomics relax / strain.",
-  "tips_p95_mm": [4, 10],
-  "pen_p95_mm": [1, 3],
-  "palm_gap_p5_mm_min": [3, 0],
-  "thumb_placed_pct_min": [95, 80],
-  "wrist_flex_p95_deg": [30, 45],
-  "wrist_dev_abs_p95_deg": [25, 35],
-  "rigid_p95_mm": [1.5, 5]
+  "tips_p95_mm": [
+   4,
+   10
+  ],
+  "pen_p95_mm": [
+   1,
+   3
+  ],
+  "palm_gap_p5_mm_min": [
+   3,
+   0
+  ],
+  "thumb_placed_pct_min": [
+   95,
+   80
+  ],
+  "wrist_flex_p95_deg": [
+   30,
+   45
+  ],
+  "wrist_dev_abs_p95_deg": [
+   25,
+   35
+  ],
+  "rigid_p95_mm": [
+   1.5,
+   5
+  ]
  },
- "gate_ignore": ["i_gait"],
+ "gate_ignore": [
+  "i_gait"
+ ],
  "_gate_doc": "result sections that do not fail `run.py --gate` yet (advisory until calibrated on more real reference)",
  "gait": {
   "_calibration": "real walks: CMU subjects 07/08/35 (1.3-1.4 m/s) and 100STYLE Neutral / HandsInPockets / Strutting / Old / Monk (0.24-0.9 m/s), 2026-11-27. Ranges are [lo, hi] OK bands (outside = WARN, outside fail_band = FAIL); they hold for ordinary walking, not for choreographed steps (mark those shots gait: off in the project).",
   "yaw_max_deg_s": 60.0,
   "min_steps": 4,
   "bands": {
-   "knee_hs":       {"ok": [0, 20],    "fail": [-5, 35],   "doc": "knee flexion at heel strike, deg (real 2-16)"},
-   "knee_swing_o":  {"ok": [35, 80],   "fail": [25, 95],   "doc": "max knee flexion in swing, deg (real 36-71)"},
-   "foot_pitch_hs": {"ok": [5, 40],    "fail": [-5, 50],   "doc": "foot pitch at heel strike vs mid-stance, deg, toe up + (real +10..+33)"},
-   "bob_norm":      {"ok": [0.005, 0.05], "fail": [0.0, 0.07], "doc": "pelvis bob / leg length (real 0.01-0.05)"},
-   "bob_min_ph":    {"ok": [0.0, 0.3],  "fail": [0.0, 0.4],  "doc": "phase of the pelvis LOW point in the step (0 = heel strike; real .10-.22)"},
-   "ds_frac":       {"ok": [0.2, 0.5],  "fail": [0.1, 0.6],  "doc": "double-support fraction (real .29-.43)"},
-   "dur_cv":        {"ok": [0.0, 0.08], "fail": [0.0, 0.15], "doc": "step duration coefficient of variation (real .01-.05)"},
-   "step_len_cv":   {"ok": [0.0, 0.15], "fail": [0.0, 0.3],  "doc": "step length CV (real .04-.13)"},
-   "crab_deg":      {"ok": [0, 8],      "fail": [0, 14],     "doc": "pelvis facing vs travel direction, deg (real 2-7)"},
-   "counter_corr":  {"ok": [-1.0, 0.05], "fail": [-1.0, 0.6], "doc": "pelvis-thorax yaw counter-rotation correlation (real -.03 (100STYLE Monk) .. -.71); unverified for players carrying an instrument (arms fixed)"}
+   "knee_hs": {
+    "ok": [
+     0,
+     20
+    ],
+    "fail": [
+     -5,
+     35
+    ],
+    "doc": "knee flexion at heel strike, deg (real 2-16)"
+   },
+   "knee_swing_o": {
+    "ok": [
+     35,
+     80
+    ],
+    "fail": [
+     25,
+     95
+    ],
+    "doc": "max knee flexion in swing, deg (real 36-71)"
+   },
+   "foot_pitch_hs": {
+    "ok": [
+     5,
+     40
+    ],
+    "fail": [
+     -5,
+     50
+    ],
+    "doc": "foot pitch at heel strike vs mid-stance, deg, toe up + (real +10..+33)"
+   },
+   "bob_norm": {
+    "ok": [
+     0.005,
+     0.05
+    ],
+    "fail": [
+     0.0,
+     0.07
+    ],
+    "doc": "pelvis bob / leg length (real 0.01-0.05)"
+   },
+   "bob_min_ph": {
+    "ok": [
+     0.0,
+     0.3
+    ],
+    "fail": [
+     0.0,
+     0.4
+    ],
+    "doc": "phase of the pelvis LOW point in the step (0 = heel strike; real .10-.22)"
+   },
+   "ds_frac": {
+    "ok": [
+     0.2,
+     0.5
+    ],
+    "fail": [
+     0.1,
+     0.6
+    ],
+    "doc": "double-support fraction (real .29-.43)"
+   },
+   "dur_cv": {
+    "ok": [
+     0.0,
+     0.08
+    ],
+    "fail": [
+     0.0,
+     0.15
+    ],
+    "doc": "step duration coefficient of variation (real .01-.05)"
+   },
+   "step_len_cv": {
+    "ok": [
+     0.0,
+     0.15
+    ],
+    "fail": [
+     0.0,
+     0.3
+    ],
+    "doc": "step length CV (real .04-.13)"
+   },
+   "crab_deg": {
+    "ok": [
+     0,
+     8
+    ],
+    "fail": [
+     0,
+     14
+    ],
+    "doc": "pelvis facing vs travel direction, deg (real 2-7)"
+   },
+   "counter_corr": {
+    "ok": [
+     -1.0,
+     0.05
+    ],
+    "fail": [
+     -1.0,
+     0.6
+    ],
+    "doc": "pelvis-thorax yaw counter-rotation correlation (real -.03 (100STYLE Monk) .. -.71); unverified for players carrying an instrument (arms fixed)"
+   }
   },
-  "cadence_vs_speed": {"doc": "steps/min expected for a travel speed (m/s): real slow 69-91 spm at 0.24-0.9 m/s, CMU 104-111 at 1.3-1.4; WARN if outside +-25% of the line through these, FAIL outside +-45%",
-                       "points": [[0.24, 69], [0.6, 91], [0.85, 88], [1.35, 108]], "warn_rel": 0.25, "fail_rel": 0.45}
+  "cadence_vs_speed": {
+   "doc": "steps/min expected for a travel speed (m/s): real slow 69-91 spm at 0.24-0.9 m/s, CMU 104-111 at 1.3-1.4; WARN if outside +-25% of the line through these, FAIL outside +-45%",
+   "points": [
+    [
+     0.24,
+     69
+    ],
+    [
+     0.6,
+     91
+    ],
+    [
+     0.85,
+     88
+    ],
+    [
+     1.35,
+     108
+    ]
+   ],
+   "warn_rel": 0.25,
+   "fail_rel": 0.45
+  }
+ },
+ "foot_orient": {
+  "_calibration": "2026-12-03, qa/tools/foot_orient.py on 134 public mocap takes (CMU, Mixamo, Rokoko, 100STYLE, ACCAD) at 30 fps, source and retargeted. Reviewer-flagged (feet turn out, then flutter): a CMU deep-squat set-down (swing 72, flutter 8.2 source; 12.7 after the old flat-foot blend). Reviewer-OK set-downs / carries: stoop and bend-over set-downs (swing 10-33, flutter 2.0-3.6), Mixamo put-down (0.1). Dances judged fine: flutter up to ~16.",
+  "splay_deg": [
+   55.0,
+   70.0
+  ],
+  "swing_deg": [
+   40.0,
+   55.0
+  ],
+  "flutter_deg": [
+   5.0,
+   7.0
+  ],
+  "flutter_dance_deg": [
+   18.0,
+   25.0
+  ],
+  "knee_foot_twist_deg": [
+   40.0,
+   55.0
+  ],
+  "params": {
+   "eval_fps": 30.0,
+   "flutter_window_s": 0.34,
+   "flutter_speed_floor_dps": 60.0,
+   "swing_window_s": 1.0,
+   "airborne_m": 0.12,
+   "min_flat_frac": 0.5
+  }
  }
 }
