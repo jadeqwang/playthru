@@ -12,6 +12,7 @@ second half is "the unwritten part of a notebook, finished by the band's actions
 | `shaders/drawn_outline.gdshader` | full-screen camera quad: graphite contours from depth (silhouettes) + normals (creases), hand wobble, pressure, distance fade, softer on a mask (e.g. the cast). Blends ink; does not read the screen texture, so it composes over any post quad |
 | `shaders/drawn_sky.gdshader` | equirect HDRI sky (e.g. Poly Haven `_puresky`, CC0) drawn in coloured pencil: saturated sky gets pigment strokes anchored to the sky (no swimming on pans), white clouds stay paper, grey undersides get a light hatch; radiance from the plain HDRI; `u_yaw`, `u_complete` |
 | `completion.gd` | `PlaythruDrawnCompletion`: registers the globals, holds the events, uploads them each frame; `value_at(p, t)` is the CPU copy (Vector2 f, g) |
+| `footsteps.gd` | `PlaythruDrawnFootsteps`: dance COLOURS the world. On-beat foot plants (from characters' contact windows + clip hips path, worked out up front, so stills / render parts agree) become `g` fronts; optional one print per dancer per beat while planted (`beat_prints`), per-character start (`char_from`) |
 | `props_cypress.gd` | `PlaythruCypress.mesh(height, seed)`: a smooth stylised cypress (lumpy flame lathe + trunk) to replace voxel trees; procedural, no credit |
 
 ## Two completion channels and five looks
@@ -34,7 +35,7 @@ roughness >= 0.235 and get the clean line).
 `speed` m/s out to `radius`; where it has passed, the channel becomes max(itself, target) (erase: f = min(f, target)). The
 front's edge is broken by noise over `drawn_band` m, and for `drawn_tint_life` s a band just behind it glows in `tint` (the
 hero's colour), so the viewer sees the change leave a body. `spring` gives pop-ups a ~6% overshoot settling in ~6 frames.
-A state that must hold from the start ("SKETCH within 20 m") is an event with t0 far in the past. Up to 128 live events.
+A state that must hold from the start ("SKETCH within 20 m") is an event with t0 far in the past. Up to 256 live events.
 Per node (instance uniforms on drawn materials): `drawn_base` (f, g floor: single-object events like draw / ship),
 `drawn_cap` (f, g ceiling: hold a piece BLANK until its event), `drawn_hinge` (world y of the pop-up plane; < -1e5 = off).
 

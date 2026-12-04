@@ -47,7 +47,7 @@ vec2 drawn_fg(vec3 p, vec2 base, out vec4 tint){
   tint = vec4(0.0);
   float jit = (dr_noise(p.xz * 2.3 + p.y) - 0.5) * drawn_band;   // the drawn, broken edge of every front
   int n = int(g_drawn_n);
-  for (int i = 0; i < 128; i++) {
+  for (int i = 0; i < 256; i++) {
     if (i >= n) break;
     vec4 a = texelFetch(g_drawn_ev, ivec2(i, 0), 0);
     float d = distance(p, a.xyz);

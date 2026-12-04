@@ -13,7 +13,7 @@ extends RefCounted
 ## Optional keys: "spring": true (pop-up ease with overshoot), "tag". Channels: "f", "g", "erase". Up to MAX live events
 ## (the latest that have started); a state that must persist (e.g. "the room is SKETCH") is just an event with t0 far back.
 
-const MAX := 128
+const MAX := 256
 var base_f := 0.0
 var base_g := 0.0
 var events: Array = []
