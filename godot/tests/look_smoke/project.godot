@@ -7,5 +7,7 @@ config/name="playthru_look_smoke"
 run/main_scene="res://main.tscn"
 
 [display]
+
+window/size/no_focus=true
 window/size/viewport_width=320
 window/size/viewport_height=180

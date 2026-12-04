@@ -9,3 +9,7 @@ run/main_scene="res://main.tscn"
 [physics]
 common/physics_ticks_per_second=120
 3d/physics_engine="Jolt Physics"
+
+[display]
+
+window/size/no_focus=true
